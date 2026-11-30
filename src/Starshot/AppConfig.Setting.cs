@@ -588,6 +588,80 @@ public static partial class AppConfig
     }
 
     /// <summary>
+    /// 录屏快捷键（整屏录制，再按一次停止）
+    /// </summary>
+    public static string? RecordHotkey
+    {
+        // Alt + R
+        get => GetValue("1+82");
+        set => SetValue(value);
+    }
+
+    /// <summary>
+    /// 区域录屏快捷键（先框选区域再录制，再按一次停止）
+    /// </summary>
+    public static string? RegionRecordHotkey
+    {
+        // Alt + T
+        get => GetValue("1+84");
+        set => SetValue(value);
+    }
+
+    /// <summary>
+    /// 录屏帧率（fps），默认 60，有效范围 1–240
+    /// </summary>
+    public static int RecordFrameRate
+    {
+        get => GetValue(60);
+        set => SetValue(value);
+    }
+
+    /// <summary>
+    /// 录屏编码器：0=Auto, 1=NVIDIA NVENC, 2=AMD AMF, 3=Intel Quick Sync, 4=Software(CPU)
+    /// </summary>
+    public static int RecordEncoder
+    {
+        get => GetValue(0);
+        set => SetValue(value);
+    }
+
+    /// <summary>
+    /// 录屏质量：0 中 / 1 高 / 2 极高（对应编码器质量参数 q=28/23/18）
+    /// </summary>
+    public static int RecordQuality
+    {
+        get => GetValue(1);
+        set => SetValue(value);
+    }
+
+    /// <summary>
+    /// 录制系统声音（WASAPI loopback，无声时自动补静音保持音轨时长）
+    /// </summary>
+    public static bool RecordSystemAudio
+    {
+        get => GetValue(true);
+        set => SetValue(value);
+    }
+
+    /// <summary>
+    /// 录制时捕获鼠标指针
+    /// </summary>
+    public static bool RecordCursor
+    {
+        get => GetValue(true);
+        set => SetValue(value);
+    }
+
+    /// <summary>
+    /// FFmpeg 可执行文件路径：null=自动探测（应用目录 → PATH）
+    /// </summary>
+    public static string? FFmpegPath
+    {
+        get => GetValue<string?>();
+        set => SetValue(value);
+    }
+
+    /// <summary>
     /// HDR 截图在主 HDR 文件之外额外保存一份 Ultra HDR JPEG（SDR 基图 + gain map，
     /// 不支持 HDR 的软件也能正常显示）。主文件不受影响。
     /// </summary>

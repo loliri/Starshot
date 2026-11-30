@@ -110,6 +110,19 @@
             </Border>
           </NavigationViewItem.Content>
         </NavigationViewItem>
+        <NavigationViewItem Tag="Recording">
+          <NavigationViewItem.Icon>
+            <FontIcon FontSize="20" Glyph="&#xE714;" />
+          </NavigationViewItem.Icon>
+          <NavigationViewItem.Content>
+            <Border Height="40">
+              <TextBlock
+                VerticalAlignment="Center"
+                Text="{x:Bind lang:Lang.Starshot_Nav_Recording}"
+              />
+            </Border>
+          </NavigationViewItem.Content>
+        </NavigationViewItem>
         <NavigationViewItem Tag="Storage">
           <NavigationViewItem.Icon>
             <FontIcon FontSize="20" Glyph="&#xE8F1;" />

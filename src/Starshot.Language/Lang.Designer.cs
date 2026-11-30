@@ -2956,5 +2956,221 @@ namespace Starshot.Language {
                 return ResourceManager.GetString("AppearanceSetting_HideInfoWindowFromCaptureDesc", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查找类似 Recording 的本地化字符串。
+        /// </summary>
+        public static string Starshot_Nav_Recording {
+            get {
+                return ResourceManager.GetString("Starshot_Nav_Recording", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 HDR displays are recorded as HDR10 (HEVC Main10, BT.2020 PQ); SDR displays are recorded as H.264. Requires FFmpeg. 的本地化字符串。
+        /// </summary>
+        public static string Record_Setting_Desc {
+            get {
+                return ResourceManager.GetString("Record_Setting_Desc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Frame rate 的本地化字符串。
+        /// </summary>
+        public static string Record_Setting_Fps {
+            get {
+                return ResourceManager.GetString("Record_Setting_Fps", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Video encoder 的本地化字符串。
+        /// </summary>
+        public static string Record_Setting_Encoder {
+            get {
+                return ResourceManager.GetString("Record_Setting_Encoder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Auto 的本地化字符串。
+        /// </summary>
+        public static string Record_Encoder_Auto {
+            get {
+                return ResourceManager.GetString("Record_Encoder_Auto", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Software (CPU) 的本地化字符串。
+        /// </summary>
+        public static string Record_Encoder_Software {
+            get {
+                return ResourceManager.GetString("Record_Encoder_Software", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Quality 的本地化字符串。
+        /// </summary>
+        public static string Record_Setting_Quality {
+            get {
+                return ResourceManager.GetString("Record_Setting_Quality", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Very high 的本地化字符串。
+        /// </summary>
+        public static string Record_Quality_VeryHigh {
+            get {
+                return ResourceManager.GetString("Record_Quality_VeryHigh", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Record system audio 的本地化字符串。
+        /// </summary>
+        public static string Record_Setting_Audio {
+            get {
+                return ResourceManager.GetString("Record_Setting_Audio", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Capture mouse cursor 的本地化字符串。
+        /// </summary>
+        public static string Record_Setting_Cursor {
+            get {
+                return ResourceManager.GetString("Record_Setting_Cursor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 FFmpeg 的本地化字符串。
+        /// </summary>
+        public static string Record_Setting_Ffmpeg {
+            get {
+                return ResourceManager.GetString("Record_Setting_Ffmpeg", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Auto-detected: {0} 的本地化字符串。
+        /// </summary>
+        public static string Record_FfmpegAutoDetected {
+            get {
+                return ResourceManager.GetString("Record_FfmpegAutoDetected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 FFmpeg not found. Set its path in Settings &gt; Recording. 的本地化字符串。
+        /// </summary>
+        public static string Record_FfmpegNotFound {
+            get {
+                return ResourceManager.GetString("Record_FfmpegNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 The selected video encoder is not available on this device. 的本地化字符串。
+        /// </summary>
+        public static string Record_EncoderUnavailable {
+            get {
+                return ResourceManager.GetString("Record_EncoderUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Start recording 的本地化字符串。
+        /// </summary>
+        public static string Record_Start {
+            get {
+                return ResourceManager.GetString("Record_Start", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Stop recording 的本地化字符串。
+        /// </summary>
+        public static string Record_Stop {
+            get {
+                return ResourceManager.GetString("Record_Stop", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Record region 的本地化字符串。
+        /// </summary>
+        public static string Record_StartRegion {
+            get {
+                return ResourceManager.GetString("Record_StartRegion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Saving… 的本地化字符串。
+        /// </summary>
+        public static string Record_Saving {
+            get {
+                return ResourceManager.GetString("Record_Saving", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Recording saved 的本地化字符串。
+        /// </summary>
+        public static string Record_Saved {
+            get {
+                return ResourceManager.GetString("Record_Saved", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Recording failed 的本地化字符串。
+        /// </summary>
+        public static string Record_Failed {
+            get {
+                return ResourceManager.GetString("Record_Failed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Record screen 的本地化字符串。
+        /// </summary>
+        public static string Starshot_HotkeyRecord {
+            get {
+                return ResourceManager.GetString("Starshot_HotkeyRecord", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Start or stop recording the screen to a video file 的本地化字符串。
+        /// </summary>
+        public static string Starshot_HotkeyRecordDesc {
+            get {
+                return ResourceManager.GetString("Starshot_HotkeyRecordDesc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Record region 的本地化字符串。
+        /// </summary>
+        public static string Starshot_HotkeyRegionRecord {
+            get {
+                return ResourceManager.GetString("Starshot_HotkeyRegionRecord", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Select a region, then start or stop recording it 的本地化字符串。
+        /// </summary>
+        public static string Starshot_HotkeyRegionRecordDesc {
+            get {
+                return ResourceManager.GetString("Starshot_HotkeyRegionRecordDesc", resourceCulture);
+            }
+        }
     }
 }

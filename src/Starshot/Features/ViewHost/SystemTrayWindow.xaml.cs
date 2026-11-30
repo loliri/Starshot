@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Starshot.Features.Recording;
 using Starshot.Features.Screenshot;
 using Starshot.Features.Setting;
 using Starshot.Frameworks;
@@ -26,6 +27,10 @@ public sealed partial class SystemTrayWindow : WindowEx
     private const int HOTKEY_REGION_COPY = 44447;
 
     private const int HOTKEY_REGION_OCR = 44448;
+
+    private const int HOTKEY_RECORD = 44449;
+
+    private const int HOTKEY_REGION_RECORD = 44450;
 
     public SystemTrayWindow()
     {
@@ -53,9 +58,30 @@ public sealed partial class SystemTrayWindow : WindowEx
             });
         WeakReferenceMessenger.Default.Register<LanguageChangedMessage>(
             this,
-            (_, _) => this.Bindings.Update()
+            (_, _) =>
+            {
+                this.Bindings.Update();
+                RefreshRecordMenu();
+            }
         );
+        ScreenRecordService.StateChanged += RefreshRecordMenu;
     }
+
+    /// <summary>
+    /// 录制中托盘首项显示"停止录制"、区域录禁用；idle 恢复
+    /// </summary>
+    private void RefreshRecordMenu()
+    {
+        RecordButtonText = ScreenRecordService.IsRecording
+            ? Lang.Record_Stop
+            : Lang.Record_Start;
+        RegionRecordEnabled = !ScreenRecordService.IsRecording;
+    }
+
+    public string RecordButtonText { get; set => SetProperty(ref field, value); } =
+        Lang.Record_Start;
+
+    public bool RegionRecordEnabled { get; set => SetProperty(ref field, value); } = true;
 
     protected override nint WindowSubclassProc(
         HWND hWnd,
@@ -81,6 +107,12 @@ public sealed partial class SystemTrayWindow : WindowEx
                     break;
                 case HOTKEY_REGION_OCR:
                     ScreenCaptureService.CaptureRegionOcrCopy();
+                    break;
+                case HOTKEY_RECORD:
+                    ScreenRecordService.ToggleMonitor();
+                    break;
+                case HOTKEY_REGION_RECORD:
+                    ScreenRecordService.ToggleRegion();
                     break;
             }
         }
@@ -293,6 +325,20 @@ public sealed partial class SystemTrayWindow : WindowEx
     {
         Hide();
         ScreenCaptureService.CaptureRegionOcrCopy();
+    }
+
+    [RelayCommand]
+    private void Record()
+    {
+        Hide();
+        ScreenRecordService.ToggleMonitor();
+    }
+
+    [RelayCommand]
+    private void RecordRegion()
+    {
+        Hide();
+        ScreenRecordService.ToggleRegion();
     }
 
     private void WindowEx_Closed(object sender, WindowEventArgs args)

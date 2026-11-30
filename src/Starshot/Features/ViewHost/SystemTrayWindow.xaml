@@ -78,6 +78,37 @@
           <TextBlock VerticalAlignment="Center" Text="{x:Bind lang:Lang.ImageViewWindow_Ocr}" />
         </StackPanel>
       </Button>
+      <Button
+        Height="36"
+        HorizontalAlignment="Stretch"
+        HorizontalContentAlignment="Left"
+        Command="{x:Bind RecordCommand}"
+        Style="{ThemeResource DateTimePickerFlyoutButtonStyle}"
+      >
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <fluent:SymbolIcon FontSize="16" Symbol="VideoRecording" />
+          <TextBlock
+            VerticalAlignment="Center"
+            Text="{x:Bind RecordButtonText, Mode=OneWay}"
+          />
+        </StackPanel>
+      </Button>
+      <Button
+        Height="36"
+        HorizontalAlignment="Stretch"
+        HorizontalContentAlignment="Left"
+        Command="{x:Bind RecordRegionCommand}"
+        IsEnabled="{x:Bind RegionRecordEnabled, Mode=OneWay}"
+        Style="{ThemeResource DateTimePickerFlyoutButtonStyle}"
+      >
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <fluent:SymbolIcon FontSize="16" Symbol="VideoClip" />
+          <TextBlock
+            VerticalAlignment="Center"
+            Text="{x:Bind lang:Lang.Record_StartRegion}"
+          />
+        </StackPanel>
+      </Button>
       <MenuFlyoutSeparator />
       <Button
         Height="36"

@@ -224,6 +224,7 @@ public sealed partial class MainWindow : WindowEx
                 "Appearance" => typeof(AppearanceSetting),
                 "Hotkey" => typeof(HotkeySetting),
                 "Screenshot" => typeof(ScreenshotSetting),
+                "Recording" => typeof(RecordingSetting),
                 "Storage" => typeof(StorageSetting),
                 "Settings" => typeof(GeneralSetting),
                 "About" => typeof(AboutPage),
