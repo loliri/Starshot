@@ -95,13 +95,11 @@ public sealed partial class AppBackground : UserControl
     public AppBackground()
     {
         InitializeComponent();
-        WeakReferenceMessenger.Default.Register<BackgroundChangedMessage>(
-            this,
-            (_, _) => _updateBackgroundTask = UpdateBackgroundAsync()
+        WeakReferenceMessenger.Default.Register<BackgroundChangedMessage>(this, (_, _) =>
+            _updateBackgroundTask = UpdateBackgroundAsync()
         );
-        WeakReferenceMessenger.Default.Register<AccentRefreshRequestedMessage>(
-            this,
-            (_, _) => _ = RefreshAccentAsync()
+        WeakReferenceMessenger.Default.Register<AccentRefreshRequestedMessage>(this, (_, _) =>
+            _ = RefreshAccentAsync()
         );
         WeakReferenceMessenger.Default.Register<WallpaperOpacityChangedMessage>(
             this,
@@ -697,38 +695,37 @@ public sealed partial class AppBackground : UserControl
 
     private void MediaPlayer_MediaOpened(MediaPlayer sender, object args)
     {
-        bool queued =
-            DispatcherQueue?.TryEnqueue(() =>
+        bool queued = DispatcherQueue?.TryEnqueue(() =>
+        {
+            if (_mediaPlayer != sender)
             {
-                if (_mediaPlayer != sender)
-                {
-                    return;
-                }
+                return;
+            }
 
-                try
+            try
+            {
+                _mediaOpened = true;
+                sender.IsVideoFrameServerEnabled = true;
+                if (!_windowHidden && !_sessionLocked)
                 {
-                    _mediaOpened = true;
-                    sender.IsVideoFrameServerEnabled = true;
-                    if (!_windowHidden && !_sessionLocked)
-                    {
-                        _logger.LogDebug("MediaOpened, enter frame server + Play");
-                        sender.Play();
-                        _ = WatchFirstFrameAsync(sender);
-                    }
-                    else
-                    {
-                        _logger.LogDebug(
-                            "MediaOpened while paused hidden={Hidden} sessionLocked={SessionLocked}",
-                            _windowHidden,
-                            _sessionLocked
-                        );
-                    }
+                    _logger.LogDebug("MediaOpened, enter frame server + Play");
+                    sender.Play();
+                    _ = WatchFirstFrameAsync(sender);
                 }
-                catch (Exception ex)
+                else
                 {
-                    RetryOrKeepPlaceholder(sender, "MediaOpened handler", ex);
+                    _logger.LogDebug(
+                        "MediaOpened while paused hidden={Hidden} sessionLocked={SessionLocked}",
+                        _windowHidden,
+                        _sessionLocked
+                    );
                 }
-            })
+            }
+            catch (Exception ex)
+            {
+                RetryOrKeepPlaceholder(sender, "MediaOpened handler", ex);
+            }
+        })
             ?? false;
         if (!queued)
         {
@@ -798,114 +795,111 @@ public sealed partial class AppBackground : UserControl
         bool queued;
         try
         {
-            queued =
-                DispatcherQueue?.TryEnqueue(() =>
+            queued = DispatcherQueue?.TryEnqueue(() =>
+            {
+                CanvasRenderTarget? pendingSurface = null;
+                try
                 {
-                    CanvasRenderTarget? pendingSurface = null;
-                    try
+                    // Dispose/rebuild 后旧播放器可能仍有已排队的帧回调，不能再触碰新会话的共享 surface
+                    if (_mediaPlayer != sender)
                     {
-                        // Dispose/rebuild 后旧播放器可能仍有已排队的帧回调，不能再触碰新会话的共享 surface
-                        if (_mediaPlayer != sender)
-                        {
-                            return;
-                        }
+                        return;
+                    }
 
-                        int w = (int)sender.PlaybackSession.NaturalVideoWidth;
-                        int h = (int)sender.PlaybackSession.NaturalVideoHeight;
-                        if (w <= 0 || h <= 0)
+                    int w = (int)sender.PlaybackSession.NaturalVideoWidth;
+                    int h = (int)sender.PlaybackSession.NaturalVideoHeight;
+                    if (w <= 0 || h <= 0)
+                    {
+                        throw new InvalidOperationException($"Invalid video frame size {w}x{h}.");
+                    }
+
+                    bool needsNewSurface =
+                        _videoSurface is null
+                        || _videoImageSource is null
+                        || (int)_videoSurface.SizeInPixels.Width != w
+                        || (int)_videoSurface.SizeInPixels.Height != h;
+                    CanvasRenderTarget surface;
+                    CanvasImageSource imageSource;
+                    if (needsNewSurface)
+                    {
+                        pendingSurface = new CanvasRenderTarget(
+                            CanvasDevice.GetSharedDevice(),
+                            w,
+                            h,
+                            96
+                        );
+                        surface = pendingSurface;
+                        imageSource = new CanvasImageSource(
+                            CanvasDevice.GetSharedDevice(),
+                            w,
+                            h,
+                            96
+                        );
+                    }
+                    else
+                    {
+                        surface = _videoSurface!;
+                        imageSource = _videoImageSource!;
+                    }
+
+                    // 只有 Copy + Draw 都成功，才发布新 surface 并用它替换占位图
+                    sender.CopyFrameToVideoSurface(surface);
+                    using (var ds = imageSource.CreateDrawingSession(Colors.Transparent))
+                    {
+                        ds.DrawImage(surface);
+                    }
+
+                    if (needsNewSurface)
+                    {
+                        _videoSurface?.Dispose();
+                        _videoSurface = surface;
+                        _videoImageSource = imageSource;
+                        pendingSurface = null;
+                    }
+                    BackgroundImageSource = imageSource;
+
+                    if (!_videoFramePresented)
+                    {
+                        _videoFramePresented = true;
+                        _mediaPlayerRetryCount = 0;
+                        ReportNowPlaying(_currentVideoFile);
+                        _logger.LogDebug("Video first frame presented {W}x{H}", w, h);
+                    }
+
+                    // 视频首个成功呈现帧取一次色（自动取色开时），避免强调色随帧乱跳
+                    if (!_videoAccentExtracted && AppConfig.EnableAccentFromWallpaper)
+                    {
+                        _videoAccentExtracted = true;
+                        try
                         {
-                            throw new InvalidOperationException(
-                                $"Invalid video frame size {w}x{h}."
+                            var color = AccentColorHelper.GetAccentColor(
+                                surface.GetPixelBytes(),
+                                (int)surface.SizeInPixels.Width,
+                                (int)surface.SizeInPixels.Height
                             );
-                        }
-
-                        bool needsNewSurface =
-                            _videoSurface is null
-                            || _videoImageSource is null
-                            || (int)_videoSurface.SizeInPixels.Width != w
-                            || (int)_videoSurface.SizeInPixels.Height != h;
-                        CanvasRenderTarget surface;
-                        CanvasImageSource imageSource;
-                        if (needsNewSurface)
-                        {
-                            pendingSurface = new CanvasRenderTarget(
-                                CanvasDevice.GetSharedDevice(),
-                                w,
-                                h,
-                                96
-                            );
-                            surface = pendingSurface;
-                            imageSource = new CanvasImageSource(
-                                CanvasDevice.GetSharedDevice(),
-                                w,
-                                h,
-                                96
-                            );
-                        }
-                        else
-                        {
-                            surface = _videoSurface!;
-                            imageSource = _videoImageSource!;
-                        }
-
-                        // 只有 Copy + Draw 都成功，才发布新 surface 并用它替换占位图
-                        sender.CopyFrameToVideoSurface(surface);
-                        using (var ds = imageSource.CreateDrawingSession(Colors.Transparent))
-                        {
-                            ds.DrawImage(surface);
-                        }
-
-                        if (needsNewSurface)
-                        {
-                            _videoSurface?.Dispose();
-                            _videoSurface = surface;
-                            _videoImageSource = imageSource;
-                            pendingSurface = null;
-                        }
-                        BackgroundImageSource = imageSource;
-
-                        if (!_videoFramePresented)
-                        {
-                            _videoFramePresented = true;
-                            _mediaPlayerRetryCount = 0;
-                            ReportNowPlaying(_currentVideoFile);
-                            _logger.LogDebug("Video first frame presented {W}x{H}", w, h);
-                        }
-
-                        // 视频首个成功呈现帧取一次色（自动取色开时），避免强调色随帧乱跳
-                        if (!_videoAccentExtracted && AppConfig.EnableAccentFromWallpaper)
-                        {
-                            _videoAccentExtracted = true;
-                            try
+                            if (color is not null)
                             {
-                                var color = AccentColorHelper.GetAccentColor(
-                                    surface.GetPixelBytes(),
-                                    (int)surface.SizeInPixels.Width,
-                                    (int)surface.SizeInPixels.Height
-                                );
-                                if (color is not null)
-                                {
-                                    AccentColorHelper.ChangeAppAccentColor(color);
-                                    // 同图片壁纸：只应用不存储，不污染手动色
-                                }
-                            }
-                            catch (Exception ex)
-                            {
-                                _logger.LogError(ex, "Accent from video first frame");
+                                AccentColorHelper.ChangeAppAccentColor(color);
+                                // 同图片壁纸：只应用不存储，不污染手动色
                             }
                         }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, "Accent from video first frame");
+                        }
                     }
-                    catch (Exception ex)
-                    {
-                        // 不把空画布发布为成功首帧；看门狗仍会在超时后重建播放器
-                        _logger.LogWarning(ex, "Video frame copy/draw failed");
-                    }
-                    finally
-                    {
-                        pendingSurface?.Dispose();
-                        _videoSemaphore.Release();
-                    }
-                })
+                }
+                catch (Exception ex)
+                {
+                    // 不把空画布发布为成功首帧；看门狗仍会在超时后重建播放器
+                    _logger.LogWarning(ex, "Video frame copy/draw failed");
+                }
+                finally
+                {
+                    pendingSurface?.Dispose();
+                    _videoSemaphore.Release();
+                }
+            })
                 ?? false;
         }
         catch (Exception ex)

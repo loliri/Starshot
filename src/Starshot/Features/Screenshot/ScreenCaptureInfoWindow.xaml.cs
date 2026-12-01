@@ -44,9 +44,8 @@ public sealed partial class ScreenCaptureInfoWindow : WindowEx
         InitializeWindow();
         // 不能删除，防止在 SW_SHOWNOACTIVATE 显示后没有文字
         this.Bindings.Update();
-        WeakReferenceMessenger.Default.Register<LanguageChangedMessage>(
-            this,
-            (_, _) => this.Bindings.Update()
+        WeakReferenceMessenger.Default.Register<LanguageChangedMessage>(this, (_, _) =>
+            this.Bindings.Update()
         );
         this.Closed += ScreenCaptureInfoWindow_Closed;
     }
@@ -459,8 +458,8 @@ public sealed partial class ScreenCaptureInfoWindow : WindowEx
             _cancellationTokenSource?.Cancel();
             _cancellationTokenSource = new CancellationTokenSource();
             _openImageCancellationToken = _cancellationTokenSource.Token;
-            TextBlock_ErrorText.Text =
-                _errorTextOverride ?? Lang.ScreenCaptureInfoWindow_ScreenshotFailed;
+            TextBlock_ErrorText.Text = _errorTextOverride
+                ?? Lang.ScreenCaptureInfoWindow_ScreenshotFailed;
             DisplayWindow(hwnd, false, _cancellationTokenSource.Token);
         }
         catch (Exception ex)

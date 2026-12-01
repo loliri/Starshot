@@ -81,10 +81,9 @@ public static partial class AppConfig
 #if DEBUG
         AppVersion = "Debug";
 #else
-        AppVersion =
-            typeof(App)
-                .Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
-                ?.InformationalVersion
+        AppVersion = typeof(App)
+            .Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion
             ?? "0.0.0-local";
 #endif
 

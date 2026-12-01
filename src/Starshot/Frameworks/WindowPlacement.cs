@@ -111,8 +111,8 @@ internal static partial class WindowPlacement
     /// </summary>
     public static RectInt32 EnsureVisible(RectInt32 rect)
     {
-        DisplayArea area =
-            DisplayArea.GetFromRect(rect, DisplayAreaFallback.Nearest) ?? DisplayArea.Primary;
+        DisplayArea area = DisplayArea.GetFromRect(rect, DisplayAreaFallback.Nearest)
+            ?? DisplayArea.Primary;
         RectInt32 work = area.WorkArea;
         int width = Math.Min(rect.Width, work.Width);
         int height = Math.Min(rect.Height, work.Height);

@@ -320,10 +320,10 @@ public static partial class AppConfig
         }
         catch (JsonException) { }
         return raw?.Split(
-                    ';',
-                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
-                )
-                .ToList()
+                ';',
+                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
+            )
+            .ToList()
             ?? [];
     }
 
