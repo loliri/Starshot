@@ -282,10 +282,6 @@ Displays the logo + tagline on startup. Delays 700ms then fades out over 400ms. 
 - In rare cases the crosshair cursor can leak into the main window. The probability is very low; there is currently no solution, and the cause is unknown.
 - HDR JPEG XL output does not embed content light level metadata (the codec wrapper does not expose the API); some browsers may dim highlights as a result. AVIF and PNGv3 embed it and are not affected.
 - Video wallpaper may fail to initialize on startup due to MF media pipeline contention (intermittent, not fully resolved); during load a random image from the video's directory is shown as a placeholder, and kept if the video gets stuck — no black screen.
-- App notifications require registering the app identity in the registry. The uninstaller is maintained externally, so these entries are not removed on uninstall. Leftovers:
-  - `HKCU\Software\Classes\AppUserModelId\Starshot` (containing `DisplayName`, `IconUri`, `CustomActivator`), plus the small icon cache `%LOCALAPPDATA%\Microsoft\WindowsAppSDK\Starshot.png`
-  - `HKCU\Software\Classes\CLSID\{value of CustomActivator}\LocalServer32`
-  - `HKCU\Software\Starshot`
 
 ## Architecture
 
@@ -507,12 +503,6 @@ The info toast shown after a screenshot has `WDA_EXCLUDEFROMCAPTURE` set (hidden
 ## Privacy Policy
 
 All data acquired and generated during your use of this software is stored exclusively on your personal device. For usage analytics purposes, we only use a randomly generated anonymous statistical identifier, and we do not collect any personal or private information. If you do not want them to be sent, you can block it in your firewall or hosts file, or build the program from source.
-
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-<img alt="signpath foundation" height="72px" src="https://github.com/user-attachments/assets/052c654a-13fa-4e7a-8f1d-9f57c83f438b" />
 
 ## Acknowledgments
 

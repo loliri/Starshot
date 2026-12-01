@@ -284,10 +284,6 @@ HDR 截图可同时保存一份 Ultra HDR JPEG（SDR 基图 + HDR gain map），
 - 少数情况下截图十字光标会泄漏到主窗口，概率极小，目前无解决方案，原因未知
 - JPEG XL 的 HDR 输出不写入内容亮度元数据（依赖的编码库封装层未暴露该接口），个别浏览器可能因此压暗高光；AVIF 与 PNGv3 已写入，不受影响
 - 视频壁纸启动时可能因 MF 媒体管线竞争初始化失败（间歇，未根治）；加载时先显示视频同目录的随机图片作占位，卡死则保持占位图，不黑屏
-- 应用通知需要向注册表注册应用身份，由于卸载器是外部维护，卸载时不会自动清理。残留项：
-  - `HKCU\Software\Classes\AppUserModelId\Starshot`（含 `DisplayName`、`IconUri`、`CustomActivator`），以及小图标缓存 `%LOCALAPPDATA%\Microsoft\WindowsAppSDK\Starshot.png`
-  - `HKCU\Software\Classes\CLSID\{CustomActivator 的值}\LocalServer32`
-  - `HKCU\Software\Starshot`
 
 ## 架构
 
@@ -509,12 +505,6 @@ Windows 10 的 WGC 不支持 HDR 像素格式捕获，系统合成器只能提�
 ## 隐私政策
 
 您在使用本软件过程中获取和产生的全部数据，均仅保存在您的个人设备上。为统计产品使用情况，我们仅会使用随机生成的匿名统计标识，不会收集任何个人隐私信息。如果您不希望发送这些内容，可以通过防火墙或 hosts 文件进行拦截，或者自行从源代码构建该程序。
-
-## 代码签名策略
-
-由 [SignPath.io](https://about.signpath.io) 提供免费代码签名，证书由 [SignPath Foundation](https://signpath.org) 签发。
-
-<img alt="signpath foundation" height="72px" src="https://github.com/user-attachments/assets/052c654a-13fa-4e7a-8f1d-9f57c83f438b" />
 
 ## 致谢
 
