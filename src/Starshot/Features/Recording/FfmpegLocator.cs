@@ -133,43 +133,37 @@ internal static class FfmpegLocator
         switch (kind)
         {
             case VideoEncoderKind.Nvenc:
-                args.AddRange(
-                    [
-                        "-c:v",
-                        hdr ? "hevc_nvenc" : "h264_nvenc",
-                        "-preset",
-                        "p4",
-                        "-rc",
-                        "vbr",
-                        "-cq",
-                        qs,
-                        "-b:v",
-                        "0",
-                    ]
-                );
+                args.AddRange([
+                    "-c:v",
+                    hdr ? "hevc_nvenc" : "h264_nvenc",
+                    "-preset",
+                    "p4",
+                    "-rc",
+                    "vbr",
+                    "-cq",
+                    qs,
+                    "-b:v",
+                    "0",
+                ]);
                 if (hdr)
                 {
                     args.AddRange(["-profile:v", "main10"]);
                 }
                 break;
             case VideoEncoderKind.Amf:
-                args.AddRange(
-                    [
-                        "-c:v",
-                        hdr ? "hevc_amf" : "h264_amf",
-                        "-rc",
-                        "cqp",
-                        "-qp_i",
-                        qs,
-                        "-qp_p",
-                        qs,
-                    ]
-                );
+                args.AddRange([
+                    "-c:v",
+                    hdr ? "hevc_amf" : "h264_amf",
+                    "-rc",
+                    "cqp",
+                    "-qp_i",
+                    qs,
+                    "-qp_p",
+                    qs,
+                ]);
                 break;
             case VideoEncoderKind.Qsv:
-                args.AddRange(
-                    ["-c:v", hdr ? "hevc_qsv" : "h264_qsv", "-global_quality", qs]
-                );
+                args.AddRange(["-c:v", hdr ? "hevc_qsv" : "h264_qsv", "-global_quality", qs]);
                 if (hdr)
                 {
                     args.AddRange(["-profile:v", "main10"]);
@@ -195,7 +189,9 @@ internal static class FfmpegLocator
 
     private static Task<bool> ProbeAsync(string ffmpeg, VideoEncoderKind kind, bool hdr)
     {
-        return _probeCache.GetOrAdd((ffmpeg, kind, hdr), key => ProbeCore(key.Ffmpeg, key.Kind, key.Hdr));
+        return _probeCache.GetOrAdd((ffmpeg, kind, hdr), key =>
+            ProbeCore(key.Ffmpeg, key.Kind, key.Hdr)
+        );
     }
 
     // 用 lavfi 黑帧源试编码 2 帧：探测该编码器在当前机器上是否真的可用（驱动/硬件不存在则失败）。

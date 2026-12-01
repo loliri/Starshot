@@ -14,8 +14,7 @@ public sealed partial class RecordingSetting : PageBase
 {
     private static readonly int[] FpsValues = { 15, 24, 30, 48, 60, 90, 120, 144, 240 };
 
-    private readonly ILogger<RecordingSetting> _logger =
-        AppConfig.GetLogger<RecordingSetting>();
+    private readonly ILogger<RecordingSetting> _logger = AppConfig.GetLogger<RecordingSetting>();
 
     /// <summary>
     /// 录屏质量：0 中 / 1 高 / 2 极高
@@ -113,10 +112,9 @@ public sealed partial class RecordingSetting : PageBase
             return;
         }
         string? detected = FfmpegLocator.Find(null);
-        TextBlock_FfmpegPath.Text =
-            detected is null
-                ? Lang.Record_FfmpegNotFound
-                : string.Format(Lang.Record_FfmpegAutoDetected, detected);
+        TextBlock_FfmpegPath.Text = detected is null
+            ? Lang.Record_FfmpegNotFound
+            : string.Format(Lang.Record_FfmpegAutoDetected, detected);
     }
 
     private async void Button_BrowseFfmpeg_Click(object sender, RoutedEventArgs e)

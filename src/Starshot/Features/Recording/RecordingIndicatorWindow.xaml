@@ -20,12 +20,7 @@
     Tapped="RootGrid_Tapped"
     Translation="320,0,0"
   >
-    <StackPanel
-      MinHeight="44"
-      VerticalAlignment="Center"
-      Orientation="Horizontal"
-      Spacing="10"
-    >
+    <StackPanel MinHeight="44" VerticalAlignment="Center" Orientation="Horizontal" Spacing="10">
       <!--  左侧状态图标：红点（录制中）/ 转圈（保存中）/ 对勾（已保存）/ 叹号（失败）  -->
       <Grid Width="16" VerticalAlignment="Center">
         <Ellipse
@@ -75,11 +70,7 @@
             CornerRadius="3"
             Visibility="Collapsed"
           >
-            <TextBlock
-              x:Name="TextBlock_Tag"
-              FontSize="10"
-              IsTextScaleFactorEnabled="False"
-            />
+            <TextBlock x:Name="TextBlock_Tag" FontSize="10" IsTextScaleFactorEnabled="False" />
           </Border>
           <TextBlock
             x:Name="TextBlock_Fps"

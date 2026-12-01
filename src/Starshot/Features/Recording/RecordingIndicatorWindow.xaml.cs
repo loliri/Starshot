@@ -291,9 +291,10 @@ public sealed partial class RecordingIndicatorWindow : WindowEx
         };
         User32.GetMonitorInfo(hmon, ref monitorInfo);
         var rcWork = monitorInfo.rcWork;
-        uint dpi = GetDpiForMonitor(monitor, 0, out uint dpiX, out _) == 0
-            ? dpiX
-            : User32.GetDpiForSystem();
+        uint dpi =
+            GetDpiForMonitor(monitor, 0, out uint dpiX, out _) == 0
+                ? dpiX
+                : User32.GetDpiForSystem();
         float dpiScale = dpi / 96f;
         int width = (int)Math.Ceiling(dipW * dpiScale);
         int height = (int)Math.Ceiling(dipH * dpiScale);

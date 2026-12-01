@@ -87,10 +87,7 @@
       >
         <StackPanel Orientation="Horizontal" Spacing="12">
           <fluent:SymbolIcon FontSize="16" Symbol="VideoRecording" />
-          <TextBlock
-            VerticalAlignment="Center"
-            Text="{x:Bind RecordButtonText, Mode=OneWay}"
-          />
+          <TextBlock VerticalAlignment="Center" Text="{x:Bind RecordButtonText, Mode=OneWay}" />
         </StackPanel>
       </Button>
       <Button
@@ -103,10 +100,7 @@
       >
         <StackPanel Orientation="Horizontal" Spacing="12">
           <fluent:SymbolIcon FontSize="16" Symbol="VideoClip" />
-          <TextBlock
-            VerticalAlignment="Center"
-            Text="{x:Bind lang:Lang.Record_StartRegion}"
-          />
+          <TextBlock VerticalAlignment="Center" Text="{x:Bind lang:Lang.Record_StartRegion}" />
         </StackPanel>
       </Button>
       <MenuFlyoutSeparator />

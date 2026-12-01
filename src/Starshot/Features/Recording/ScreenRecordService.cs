@@ -131,7 +131,8 @@ internal class ScreenRecordService
                 monitor = hmon.DangerousGetHandle();
                 var monInfo = new User32.MONITORINFOEX
                 {
-                    cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<User32.MONITORINFOEX>(),
+                    cbSize = (uint)
+                        System.Runtime.InteropServices.Marshal.SizeOf<User32.MONITORINFOEX>(),
                 };
                 User32.GetMonitorInfo(hmon, ref monInfo);
                 outW = (uint)monInfo.rcMonitor.Width;
@@ -157,11 +158,8 @@ internal class ScreenRecordService
                 RaiseStateChanged();
                 return;
             }
-            VideoEncoderKind requested = (VideoEncoderKind)Math.Clamp(
-                AppConfig.RecordEncoder,
-                0,
-                4
-            );
+            VideoEncoderKind requested = (VideoEncoderKind)
+                Math.Clamp(AppConfig.RecordEncoder, 0, 4);
             VideoEncoderKind? encoder = await FfmpegLocator.ResolveEncoderAsync(
                 ffmpeg,
                 requested,
@@ -195,9 +193,7 @@ internal class ScreenRecordService
                     outH,
                     regionRect is not null ? AppConfig.RegionScreenshotFileNamePattern : null
                 ) + ".mp4";
-            string filePath = ScreenCaptureService.EnsureUniquePath(
-                Path.Combine(folder, fileName)
-            );
+            string filePath = ScreenCaptureService.EnsureUniquePath(Path.Combine(folder, fileName));
 
             var options = new RecordingOptions(
                 monitor,
@@ -267,8 +263,7 @@ internal class ScreenRecordService
     {
         ScreenRecorder? recorder = _recorder;
         if (
-            Interlocked.CompareExchange(ref _state, StateStopping, StateRecording)
-                != StateRecording
+            Interlocked.CompareExchange(ref _state, StateStopping, StateRecording) != StateRecording
             || recorder is null
         )
         {

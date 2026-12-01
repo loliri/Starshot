@@ -71,26 +71,21 @@ public sealed partial class MainWindow : WindowEx
         ApplyBackdrop();
         ApplyTheme();
         // 热键由 SystemTrayWindow 注册（托盘恒开，它是常驻宿主；--hide 场景唯一常驻窗口）
-        WeakReferenceMessenger.Default.Register<AccentColorChangedMessage>(
-            this,
-            (_, _) => OnAccentChanged()
+        WeakReferenceMessenger.Default.Register<AccentColorChangedMessage>(this, (_, _) =>
+            OnAccentChanged()
         );
-        WeakReferenceMessenger.Default.Register<BackgroundChangedMessage>(
-            this,
-            (_, _) => ApplyBackdrop()
+        WeakReferenceMessenger.Default.Register<BackgroundChangedMessage>(this, (_, _) =>
+            ApplyBackdrop()
         );
-        WeakReferenceMessenger.Default.Register<WallpaperOpacityChangedMessage>(
-            this,
-            (_, _) =>
+        WeakReferenceMessenger.Default.Register<WallpaperOpacityChangedMessage>(this, (_, _) =>
+        {
+            // 中间值只改图片自身透明度，backdrop 不用动；只有「壁纸层视同不存在」这条边界翻转时才重算，
+            // 免得拖动滑条时每一帧都重建一次 Mica
+            if (IsWallpaperLayerHidden() != _wallpaperLayerHidden)
             {
-                // 中间值只改图片自身透明度，backdrop 不用动；只有「壁纸层视同不存在」这条边界翻转时才重算，
-                // 免得拖动滑条时每一帧都重建一次 Mica
-                if (IsWallpaperLayerHidden() != _wallpaperLayerHidden)
-                {
-                    ApplyBackdrop();
-                }
+                ApplyBackdrop();
             }
-        );
+        });
         Activated += MainWindow_Activated;
         AppWindow.Closing += AppWindow_Closing;
         AppWindow.Changed += AppWindow_Changed;

@@ -56,14 +56,11 @@ public sealed partial class SystemTrayWindow : WindowEx
                     );
                 }
             });
-        WeakReferenceMessenger.Default.Register<LanguageChangedMessage>(
-            this,
-            (_, _) =>
-            {
-                this.Bindings.Update();
-                RefreshRecordMenu();
-            }
-        );
+        WeakReferenceMessenger.Default.Register<LanguageChangedMessage>(this, (_, _) =>
+        {
+            this.Bindings.Update();
+            RefreshRecordMenu();
+        });
         ScreenRecordService.StateChanged += RefreshRecordMenu;
     }
 
@@ -72,16 +69,21 @@ public sealed partial class SystemTrayWindow : WindowEx
     /// </summary>
     private void RefreshRecordMenu()
     {
-        RecordButtonText = ScreenRecordService.IsRecording
-            ? Lang.Record_Stop
-            : Lang.Record_Start;
+        RecordButtonText = ScreenRecordService.IsRecording ? Lang.Record_Stop : Lang.Record_Start;
         RegionRecordEnabled = !ScreenRecordService.IsRecording;
     }
 
-    public string RecordButtonText { get; set => SetProperty(ref field, value); } =
-        Lang.Record_Start;
+    public string RecordButtonText
+    {
+        get;
+        set => SetProperty(ref field, value);
+    } = Lang.Record_Start;
 
-    public bool RegionRecordEnabled { get; set => SetProperty(ref field, value); } = true;
+    public bool RegionRecordEnabled
+    {
+        get;
+        set => SetProperty(ref field, value);
+    } = true;
 
     protected override nint WindowSubclassProc(
         HWND hWnd,

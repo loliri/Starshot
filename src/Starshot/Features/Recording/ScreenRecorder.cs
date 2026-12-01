@@ -118,9 +118,7 @@ internal sealed partial class ScreenRecorder : IAsyncDisposable
         _height = srcH & ~1;
         if (_width < 16 || _height < 16)
         {
-            throw new InvalidOperationException(
-                $"Recording area too small: {_width}x{_height}"
-            );
+            throw new InvalidOperationException($"Recording area too small: {_width}x{_height}");
         }
         _converter = new FrameConverter(
             _width,
@@ -435,8 +433,7 @@ internal sealed partial class ScreenRecorder : IAsyncDisposable
                 }
                 if (_hasFrame)
                 {
-                    double sinceWriteMs =
-                        (tickNow - lastWrite) * 1000.0 / Stopwatch.Frequency;
+                    double sinceWriteMs = (tickNow - lastWrite) * 1000.0 / Stopwatch.Frequency;
                     if (converted || lastWrite == 0 || sinceWriteMs >= 250)
                     {
                         try
@@ -499,12 +496,8 @@ internal sealed partial class ScreenRecorder : IAsyncDisposable
 
     // ---------- 系统音频 ----------
 
-    private static readonly Guid _subFormatPcm = new(
-        "00000001-0000-0010-8000-00aa00389b71"
-    );
-    private static readonly Guid _subFormatIeeeFloat = new(
-        "00000003-0000-0010-8000-00aa00389b71"
-    );
+    private static readonly Guid _subFormatPcm = new("00000001-0000-0010-8000-00aa00389b71");
+    private static readonly Guid _subFormatIeeeFloat = new("00000003-0000-0010-8000-00aa00389b71");
 
     private string? SetupAudio()
     {

@@ -451,7 +451,8 @@ public static partial class AppConfig
     /// </summary>
     public static int LogLevel
     {
-        get => GetValue(
+        get =>
+            GetValue(
 #if DEBUG
                 4
 #else

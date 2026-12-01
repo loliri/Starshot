@@ -491,12 +491,7 @@ internal class ScreenCaptureService
                     ir - ix >= 2 && ib - iy >= 2
                         ? (
                             selMon.DangerousGetHandle(),
-                            new RectInt32(
-                                ix - rcMon.left,
-                                iy - rcMon.top,
-                                ir - ix,
-                                ib - iy
-                            )
+                            new RectInt32(ix - rcMon.left, iy - rcMon.top, ir - ix, ib - iy)
                         )
                         : null
                 );
