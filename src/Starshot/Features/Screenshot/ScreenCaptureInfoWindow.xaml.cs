@@ -118,6 +118,8 @@ public sealed partial class ScreenCaptureInfoWindow : WindowEx
 
     private CanvasImageSource _imageSource;
 
+    private const int E_SURFACE_CONTENTS_LOST = unchecked((int)0x802B0020);
+
     private CancellationTokenSource? _cancellationTokenSource;
 
     private CancellationToken _openImageCancellationToken;
@@ -422,20 +424,31 @@ public sealed partial class ScreenCaptureInfoWindow : WindowEx
             output = gammaEffect;
         }
 
-        if (_imageSource?.Size.Width != targetSize)
+        CanvasDevice device = CanvasDevice.GetSharedDevice();
+        if (
+            _imageSource is null
+            || _imageSource.Size.Width != targetSize
+            || _imageSource.Device != device
+        )
         {
-            _imageSource = new CanvasImageSource(
-                CanvasDevice.GetSharedDevice(),
-                targetSize,
-                targetSize,
-                96
-            );
+            _imageSource = new CanvasImageSource(device, targetSize, targetSize, 96);
         }
-        using (CanvasDrawingSession ds = _imageSource.CreateDrawingSession(Colors.Transparent))
+        try
         {
-            ds.DrawImage(output, -cropX * imageScale, -cropY * imageScale);
+            DrawThumbnail(output, cropX, cropY, imageScale);
+        }
+        catch (Exception ex) when (ex.HResult == E_SURFACE_CONTENTS_LOST)
+        {
+            _imageSource = new CanvasImageSource(device, targetSize, targetSize, 96);
+            DrawThumbnail(output, cropX, cropY, imageScale);
         }
         ThumbnailImage.Source = _imageSource;
+    }
+
+    private void DrawThumbnail(ICanvasImage image, float cropX, float cropY, float imageScale)
+    {
+        using CanvasDrawingSession ds = _imageSource.CreateDrawingSession(Colors.Transparent);
+        ds.DrawImage(image, -cropX * imageScale, -cropY * imageScale);
     }
 
     /// <summary>
