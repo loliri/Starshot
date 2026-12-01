@@ -682,6 +682,10 @@ internal sealed partial class ScreenRecorder : IAsyncDisposable
     private RecordingResult DoStop()
     {
         _stopping = true;
+        if (_item is not null)
+        {
+            _item.Closed -= Item_Closed;
+        }
         try
         {
             _encoderThread?.Join(TimeSpan.FromSeconds(15));
@@ -813,6 +817,10 @@ internal sealed partial class ScreenRecorder : IAsyncDisposable
                 await StopAsync();
             }
             catch { }
+        }
+        if (_framePool is not null)
+        {
+            _framePool.FrameArrived -= FramePool_FrameArrived;
         }
         try
         {
