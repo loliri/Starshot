@@ -70,6 +70,191 @@ pub async fn clear_empty_dirs(key: String) -> anyhow::Result<()> {
     .context("CLEAR_EMPTY_DIR_ERR")?
 }
 
+/// 卸载时要清理的应用注册表项，对应配置 `uninstallRegistry` 的每一项。
+///
+/// - 只给 `key`：删除 `hive\key` 整棵子树。
+/// - 同时给 `value` 和 `target`：先读 `hive\key` 下 `value` 的字符串值 `v`，
+///   删除 `hive\{target}`（`{}` 由 `v` 替换）整棵子树，再删除 `hive\key` 本身。
+///   用于目标键名只能在卸载时从源键读出的情况：WinAppSDK 的通知注册会把 COM
+///   激活器的 CLSID 写进 AUMID 键的 `CustomActivator` 值，键名每次注册都不同。
+#[derive(serde::Deserialize, serde::Serialize, Clone, Debug)]
+pub struct UninstallRegistryItem {
+    /// "HKCU" 或 "HKLM"
+    pub hive: String,
+    /// 要删除的键，相对 hive
+    pub key: String,
+    /// 需要先从 `key` 读出的值名
+    #[serde(default)]
+    pub value: Option<String>,
+    /// 读出的值填入 `{}` 后要删除的键，相对 hive
+    #[serde(default)]
+    pub target: Option<String>,
+}
+
+fn registry_hive(hive: &str) -> Option<(&'static str, &'static windows_registry::Key)> {
+    match hive.trim().to_ascii_uppercase().as_str() {
+        "HKCU" | "HKEY_CURRENT_USER" => Some(("HKCU", windows_registry::CURRENT_USER)),
+        "HKLM" | "HKEY_LOCAL_MACHINE" => Some(("HKLM", windows_registry::LOCAL_MACHINE)),
+        _ => None,
+    }
+}
+
+/// 删除 `hive\key` 整棵子树。键不存在视为已清理，只有真删不掉才返回 Err。
+fn remove_registry_tree(
+    hive: &windows_registry::Key,
+    hive_name: &str,
+    key: &str,
+) -> Result<(), String> {
+    // remove_tree 对不存在的键也报错，先探测一次，把「本来就没有」和「删不掉」分开
+    if hive.options().read().open(key).is_err() {
+        return Ok(());
+    }
+    hive.remove_tree(key)
+        .map_err(|e| format!("{hive_name}\\{key}: {e}"))
+}
+
+/// 卸载时清理应用注册的注册表项。单项失败只记日志，不阻断卸载。
+pub fn cleanup_registry(items: &[UninstallRegistryItem]) {
+    // 第一遍只处理「值引用」项：必须在源键被删之前把目标键名读出来，
+    // 这样结果与配置里的书写顺序无关
+    for item in items {
+        let (Some(value), Some(target)) = (item.value.as_deref(), item.target.as_deref()) else {
+            continue;
+        };
+        let Some((hive_name, hive)) = registry_hive(&item.hive) else {
+            tracing::warn!("UNINSTALL_REG_ERR: unknown hive {}", item.hive);
+            continue;
+        };
+        let read = hive
+            .options()
+            .read()
+            .open(&item.key)
+            .and_then(|key| key.get_string(value));
+        let referenced = match read {
+            Ok(v) if !v.trim().is_empty() => v.trim().to_string(),
+            Ok(_) => {
+                tracing::info!(
+                    "UNINSTALL_REG_SKIP: {hive_name}\\{}\\{value} is empty",
+                    item.key
+                );
+                continue;
+            }
+            Err(e) => {
+                tracing::info!(
+                    "UNINSTALL_REG_SKIP: {hive_name}\\{}\\{value} not found: {e}",
+                    item.key
+                );
+                continue;
+            }
+        };
+        let target_key = target.replace("{}", &referenced);
+        match remove_registry_tree(&hive, hive_name, &target_key) {
+            Ok(()) => tracing::info!("UNINSTALL_REG: removed {hive_name}\\{target_key}"),
+            Err(e) => tracing::warn!("UNINSTALL_REG_ERR: {e}"),
+        }
+    }
+    // 第二遍：删每一项自己的键
+    for item in items {
+        let Some((hive_name, hive)) = registry_hive(&item.hive) else {
+            continue; // 第一遍已经警告过非法 hive
+        };
+        match remove_registry_tree(&hive, hive_name, &item.key) {
+            Ok(()) => tracing::info!("UNINSTALL_REG: removed {hive_name}\\{}", item.key),
+            Err(e) => tracing::warn!("UNINSTALL_REG_ERR: {e}"),
+        }
+    }
+}
+
+/// 值是不是 GUID 形态（`{46B744B4-...}` 或不带括号），用来确认读到的确实是 CLSID 再去删
+fn is_guid_like(value: &str) -> bool {
+    let inner = value.trim().trim_start_matches('{').trim_end_matches('}');
+    inner.len() == 36 && inner.chars().all(|c| c.is_ascii_hexdigit() || c == '-')
+}
+
+/// 清理未打包 WinUI 应用的通知身份。应用调用 WinAppSDK 的 AppNotificationManager.Register()
+/// 后，系统会在 HKCU 留下三样东西，应用退出时不会自己清：
+/// - `Software\Classes\AppUserModelId\{AUMID}`：DisplayName / IconUri / CustomActivator
+/// - `Software\Classes\CLSID\{CustomActivator}`：通知点击时拉起应用的 COM 激活器
+///   （LocalServer32 指向应用 exe）
+/// - IconUri 指向的通知小图标缓存
+/// 按 kachina 的约定 AUMID = 主程序文件名（不含扩展名）。键不存在（应用没用通知）
+/// 就什么也不做；单项失败只记日志，不阻断卸载。
+pub fn cleanup_notification_identity(exe_name: &str) {
+    let Some(aumid) = Path::new(exe_name).file_stem().and_then(|s| s.to_str()) else {
+        return;
+    };
+    if aumid.is_empty() {
+        return;
+    }
+    let aumid_key = format!("Software\\Classes\\AppUserModelId\\{aumid}");
+    let Ok(key) = windows_registry::CURRENT_USER
+        .options()
+        .read()
+        .open(&aumid_key)
+    else {
+        tracing::info!("UNINSTALL_AUMID_SKIP: HKCU\\{aumid_key} not found");
+        return;
+    };
+    // 激活器 CLSID：只有读出来确实是 GUID 才删，防止值被改坏时误删别的键
+    if let Ok(activator) = key.get_string("CustomActivator") {
+        if is_guid_like(&activator) {
+            let clsid_key = format!("Software\\Classes\\CLSID\\{}", activator.trim());
+            if let Err(e) = remove_registry_tree(&windows_registry::CURRENT_USER, "HKCU", &clsid_key)
+            {
+                tracing::warn!("UNINSTALL_AUMID_ERR: {e}");
+            } else {
+                tracing::info!("UNINSTALL_AUMID: removed HKCU\\{clsid_key}");
+            }
+        }
+    }
+    // 图标缓存：路径以 IconUri 为准，不自己猜位置
+    if let Ok(icon) = key.get_string("IconUri") {
+        let icon = icon.trim();
+        if !icon.is_empty() && Path::new(icon).is_file() {
+            if let Err(e) = std::fs::remove_file(icon) {
+                tracing::warn!("UNINSTALL_AUMID_ERR: remove {icon}: {e}");
+            }
+        }
+    }
+    drop(key);
+    if let Err(e) = remove_registry_tree(&windows_registry::CURRENT_USER, "HKCU", &aumid_key) {
+        tracing::warn!("UNINSTALL_AUMID_ERR: {e}");
+    } else {
+        tracing::info!("UNINSTALL_AUMID: removed HKCU\\{aumid_key}");
+    }
+}
+
+/// 展开 `%VAR%` 形式的环境变量；未定义的变量和落单的 `%` 原样保留。
+fn expand_env_vars(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    let mut rest = input;
+    while let Some(start) = rest.find('%') {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + 1..];
+        match after.find('%') {
+            // end > 0：`%NAME%`，变量不存在时原样保留
+            Some(end) if end > 0 => {
+                match std::env::var(&after[..end]) {
+                    Ok(v) => out.push_str(&v),
+                    Err(_) => {
+                        out.push('%');
+                        out.push_str(&after[..=end]);
+                    }
+                }
+                rest = &after[end + 1..];
+            }
+            // `%%` 或落单的 `%`：原样输出，跳出避免死循环
+            _ => {
+                out.push('%');
+                rest = after;
+                break;
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
 #[derive(serde::Deserialize, serde::Serialize, Clone, Debug)]
 pub struct RunUninstallArgs {
     source: String,
@@ -78,6 +263,11 @@ pub struct RunUninstallArgs {
     extra_uninstall_path: Vec<String>,
     reg_name: String,
     uninstall_name: String,
+    #[serde(default)]
+    registry: Option<Vec<UninstallRegistryItem>>,
+    /// 主程序文件名（如 Starshot.exe），用于按 AUMID 约定定位通知身份
+    #[serde(default)]
+    exe_name: Option<String>,
 }
 pub async fn run_uninstall_with_args(args: RunUninstallArgs) -> TAResult<Vec<String>> {
     run_uninstall(
@@ -87,6 +277,8 @@ pub async fn run_uninstall_with_args(args: RunUninstallArgs) -> TAResult<Vec<Str
         args.extra_uninstall_path,
         args.reg_name,
         args.uninstall_name,
+        args.registry,
+        args.exe_name,
     )
     .await
 }
@@ -99,6 +291,8 @@ pub async fn run_uninstall(
     extra_uninstall_path: Vec<String>,
     reg_name: String,
     uninstall_name: String,
+    registry: Option<Vec<UninstallRegistryItem>>,
+    exe_name: Option<String>,
 ) -> TAResult<Vec<String>> {
     let exe_path = std::env::current_exe().context("GET_EXE_PATH_ERR")?;
     // check if exe_path is in source
@@ -149,9 +343,11 @@ pub async fn run_uninstall(
 
     // delete user data
     // merge user_data_path and extra_uninstall_path
+    // 路径支持 %VAR% 环境变量（如 %LOCALAPPDATA%），配置里不必写死用户名
     let to_be_delete = [&user_data_path[..], &extra_uninstall_path[..]].concat();
     for pathstr in to_be_delete.iter() {
-        let path = Path::new(pathstr);
+        let pathstr = expand_env_vars(pathstr);
+        let path = Path::new(&pathstr);
         if path.exists() {
             // check if is file or dir
             if path.is_file() {
@@ -179,6 +375,24 @@ pub async fn run_uninstall(
     let reg_path = format!("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{reg_name}");
     let _ = windows_registry::LOCAL_MACHINE.remove_tree(&reg_path);
     let _ = windows_registry::CURRENT_USER.remove_tree(&reg_path);
+
+    // 应用自己注册的项（通知身份、CLSID、设置等），由配置 uninstallRegistry 声明
+    if let Some(items) = registry.as_deref() {
+        cleanup_registry(items);
+    }
+    // 未打包 WinUI 应用的通知身份（WinAppSDK 写在 HKCU，应用退出不清）。
+    // AUMID = 主程序文件名，不需要配置声明
+    if let Some(exe_name) = exe_name.as_deref() {
+        cleanup_notification_identity(exe_name);
+    }
+    // 应用自己的设置键 HKCU\Software\{regName}，与 Uninstall\{regName} 同一个名字
+    if let Err(e) = remove_registry_tree(
+        &windows_registry::CURRENT_USER,
+        "HKCU",
+        &format!("Software\\{reg_name}"),
+    ) {
+        tracing::warn!("UNINSTALL_REG_ERR: {e}");
+    }
 
     Ok(res)
 }

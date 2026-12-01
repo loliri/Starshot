@@ -56,8 +56,21 @@
   "userDataPath": ["${INSTALL_PATH}/User"],
   // 更新时如果文件夹已存在且非空则跳过的目录
   "ignoreFolderPath": ["${INSTALL_PATH}/cache"],
-  // 卸载时需要额外删除的其他目录或文件
-  "extraUninstallPath": ["${INSTALL_PATH}/log"],
+  // 卸载时需要额外删除的其他目录或文件，支持 %VAR% 环境变量
+  "extraUninstallPath": ["${INSTALL_PATH}/log", "%LOCALAPPDATA%/App/cache"],
+  // 卸载时需要清理的注册表项（可选；通知身份和 Software\{regName} 不用写，卸载器自动处理）
+  // 只给 key：删除 hive\key 整棵子树
+  // 同时给 value 和 target：先读 hive\key 下 value 的值，删掉 hive\{target}（{} 由该值替换），
+  // 再删 hive\key 本身；两遍执行，与书写顺序无关（用于键名要到卸载时才能读出来的情况）
+  "uninstallRegistry": [
+    {
+      "hive": "HKCU",
+      "key": "Software\\Classes\\AppUserModelId\\Kachina",
+      "value": "CustomActivator",
+      "target": "Software\\Classes\\CLSID\\{}",
+    },
+    { "hive": "HKCU", "key": "Software\\Kachina" },
+  ],
   // UAC 策略
   // prefer-admin: 除非用户安装在%User%、%AppData%、%Documents%、%Desktop%、%Downloads%目录，都请求UAC
   // prefer-user: 只在用户没有权限写入的目录请求UAC
@@ -174,6 +187,17 @@ upload_to_mirrorc.zip
 ```
 
 Tips：Mirror酱使用独立的文件级增量更新机制，因此当选择Mirror酱作为更新源时候，将无法使用`kachina-installer`自带的版本比对、二进制Patch级增量等功能。
+
+## 卸载行为
+
+卸载器自己完成全部清理，不依赖主程序 exe 还在不在（用户手动删了程序目录也能正常卸载）。顺序：删文件 → 删 `userDataPath`（用户勾选时）/ `extraUninstallPath` → 清空目录 → 删 `Uninstall\{regName}` 键 → 清理下面的注册表项。每一项失败只记日志，不阻断卸载。
+
+自动处理、不需要配置的项：
+
+- **未打包 WinUI 应用的通知身份**：应用调用 WinAppSDK `AppNotificationManager.Register()` 后系统写进 HKCU 的 `Software\Classes\AppUserModelId\{主程序文件名}`、其 `CustomActivator` 指向的 `Software\Classes\CLSID\{...}`、`IconUri` 指向的图标缓存文件。AUMID 约定为主程序文件名（`exeName` 去掉扩展名），键不存在就什么都不做。
+- **`HKCU\Software\{regName}`**：应用自己的设置键，与 `Uninstall\{regName}` 同名。
+
+其他注册表项用 `uninstallRegistry` 显式声明。
 
 ## 部分技术细节
 

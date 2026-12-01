@@ -6,6 +6,18 @@ export interface SourceItem {
   hidden: boolean;
   icon?: string; // 可选的SVG图标字符串
 }
+// 卸载时要清理的注册表项
+export type UninstallRegistryItem = {
+  // 注册表根：HKCU 或 HKLM
+  hive: string;
+  // 要删除的键，相对 hive
+  key: string;
+  // 需要先从 key 读出的值名；与 target 配合使用
+  value?: string;
+  // 读出的值填入 {} 后要删除的键，相对 hive
+  target?: string;
+};
+
 export type ProjectConfig = {
   source: string | SourceItem[];
   appName: string;
@@ -18,6 +30,8 @@ export type ProjectConfig = {
   userDataPath: string[];
   ignoreFolderPath?: string[];
   extraUninstallPath: string[];
+  // 卸载时要清理的注册表项
+  uninstallRegistry?: UninstallRegistryItem[];
   title: string;
   description: string;
   windowTitle: string;

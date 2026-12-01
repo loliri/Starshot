@@ -785,6 +785,7 @@ const PROJECT_CONFIG: ProjectConfig = reactive({
   userDataPath: [],
   ignoreFolderPath: [],
   extraUninstallPath: [],
+  uninstallRegistry: [],
   title: 'Title',
   description: 'description',
   windowTitle: ' ',
@@ -2154,6 +2155,8 @@ async function uninstall() {
         ],
         reg_name: PROJECT_CONFIG.regName,
         uninstall_name: PROJECT_CONFIG.uninstallName,
+        registry: PROJECT_CONFIG.uninstallRegistry || [],
+        exe_name: PROJECT_CONFIG.exeName,
       },
       needElevate.value,
     );

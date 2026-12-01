@@ -8,6 +8,7 @@ import {
   InvokeGetDfsMetadataRes,
   TAError,
   TAErrorData,
+  UninstallRegistryItem,
 } from '../types';
 
 // Helper function to add mode to insight and report it
@@ -98,6 +99,9 @@ interface IpcRunUninstall {
   extra_uninstall_path: string[];
   reg_name: string;
   uninstall_name: string;
+  registry?: UninstallRegistryItem[];
+  // 主程序文件名（如 Starshot.exe）：按 AUMID 约定清理通知身份，不传则跳过
+  exe_name?: string;
 }
 
 interface IpcKillProcess {
