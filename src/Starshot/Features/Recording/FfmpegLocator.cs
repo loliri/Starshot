@@ -24,7 +24,8 @@ internal static class FfmpegLocator
     ];
 
     /// <summary>
-    /// 定位 ffmpeg：用户配置路径 → 应用目录下的 ffmpeg.exe → PATH 搜索。找不到返回 null。
+    /// 定位 ffmpeg：用户配置路径 → 应用目录下的 ffmpeg.exe → PATH 搜索（先进程环境，再注册表里当前的用户/系统 Path，
+    /// 进程继承到的 PATH 可能过期或缺少用户部分）。找不到返回 null。
     /// </summary>
     public static string? Find(string? configuredPath)
     {
@@ -45,31 +46,47 @@ internal static class FfmpegLocator
             }
         }
         catch { }
+        return SearchPath(Environment.GetEnvironmentVariable("PATH"))
+            ?? SearchPath(GetRegistryPath(EnvironmentVariableTarget.User))
+            ?? SearchPath(GetRegistryPath(EnvironmentVariableTarget.Machine));
+    }
+
+    private static string? GetRegistryPath(EnvironmentVariableTarget target)
+    {
         try
         {
-            string? pathEnv = Environment.GetEnvironmentVariable("PATH");
-            if (!string.IsNullOrEmpty(pathEnv))
+            string? value = Environment.GetEnvironmentVariable("Path", target);
+            return value is null ? null : Environment.ExpandEnvironmentVariables(value);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static string? SearchPath(string? pathValue)
+    {
+        if (string.IsNullOrEmpty(pathValue))
+        {
+            return null;
+        }
+        foreach (string dir in pathValue.Split(Path.PathSeparator))
+        {
+            string trimmed = dir.Trim();
+            if (trimmed.Length == 0)
             {
-                foreach (string dir in pathEnv.Split(Path.PathSeparator))
+                continue;
+            }
+            try
+            {
+                string candidate = Path.Combine(trimmed, "ffmpeg.exe");
+                if (File.Exists(candidate))
                 {
-                    string trimmed = dir.Trim();
-                    if (trimmed.Length == 0)
-                    {
-                        continue;
-                    }
-                    try
-                    {
-                        string candidate = Path.Combine(trimmed, "ffmpeg.exe");
-                        if (File.Exists(candidate))
-                        {
-                            return candidate;
-                        }
-                    }
-                    catch { }
+                    return candidate;
                 }
             }
+            catch { }
         }
-        catch { }
         return null;
     }
 
