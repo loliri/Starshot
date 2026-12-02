@@ -36,6 +36,11 @@ internal enum RecordingIndicatorState
 /// </summary>
 public sealed partial class RecordingIndicatorWindow : WindowEx
 {
+    /// <summary>
+    /// 浮窗是复用的：隐藏用 AppWindow.Hide()，Ctrl+W 的 WM_CLOSE 会真销毁常驻窗口。
+    /// </summary>
+    protected override bool SupportsCtrlWClose => false;
+
     private const double MinWindowWidth = 140;
     private const double MaxWindowWidth = 380;
     private const double MinWindowHeight = 44;

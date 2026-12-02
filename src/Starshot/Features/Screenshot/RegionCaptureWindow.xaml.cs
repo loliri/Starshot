@@ -31,6 +31,12 @@ public sealed partial class RegionCaptureWindow : WindowEx
     private const int MagnifierCoordGap = 4;
     private const int MagnifierCoordHeight = 22;
 
+    /// <summary>
+    /// 本窗口是复用的：CloseWindow 只是把它移出屏幕等下次会话，Ctrl+W 走 WM_CLOSE 会真销毁。
+    /// 取消截图统一走 Esc / 右键。
+    /// </summary>
+    protected override bool SupportsCtrlWClose => false;
+
     public Rect SelectionRect { get; private set; }
     public bool IsConfirmed { get; private set; }
 

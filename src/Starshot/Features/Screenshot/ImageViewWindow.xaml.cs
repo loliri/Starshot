@@ -2349,6 +2349,19 @@ public sealed partial class ImageViewWindow : Window
                 return;
             }
         }
+        // Ctrl+W：关窗（与标题栏 × 一致）
+        if (e.Key is VirtualKey.W)
+        {
+            var ctrl = Microsoft
+                .UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
+                .HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
+            if (ctrl)
+            {
+                CloseWindow();
+                e.Handled = true;
+                return;
+            }
+        }
         if (e.Key is VirtualKey.Escape)
         {
             if (_ocrActive)

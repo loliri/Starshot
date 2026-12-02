@@ -6,6 +6,7 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Starshot.Features.About;
@@ -227,6 +228,38 @@ public sealed partial class MainWindow : WindowEx
             };
             ContentFrame.Navigate(pageType);
         }
+    }
+
+    /// <summary>
+    /// 热键录制框里 Ctrl+W 归录制框（加速键先于 KeyDown 处理，不放行的话组合键录不进去）。
+    /// </summary>
+    protected override bool CanCloseWithCtrlW() => !IsHotkeyRecording();
+
+    /// <summary>
+    /// 焦点是否落在热键录制框（或其内部）——此时快捷键归录制框，窗口不响应。
+    /// </summary>
+    private bool IsHotkeyRecording()
+    {
+        if (Content.XamlRoot is null)
+        {
+            return false;
+        }
+        if (FocusManager.GetFocusedElement(Content.XamlRoot) is not DependencyObject focused)
+        {
+            return false;
+        }
+        for (
+            DependencyObject? node = focused;
+            node is not null;
+            node = VisualTreeHelper.GetParent(node)
+        )
+        {
+            if (node is HotkeyInput)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void AppWindow_Closing(AppWindow sender, AppWindowClosingEventArgs args)

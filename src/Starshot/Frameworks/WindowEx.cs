@@ -3,8 +3,10 @@ using System.Runtime.InteropServices;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
 using Vanara.PInvoke;
 using Windows.Graphics;
+using Windows.System;
 using Windows.UI;
 
 namespace Starshot.Frameworks;
@@ -39,7 +41,66 @@ public abstract partial class WindowEx : Window
             InputSiteHandle != IntPtr.Zero,
             "WindowEx: InputSiteHandle is zero — WM_HOTKEY will not be received"
         );
+        // 首次激活时再挂 Ctrl+W：Content 由子类 InitializeComponent 设置，构造时还没有
+        Activated += WindowEx_FirstActivated;
     }
+
+    #region Ctrl+W Close
+
+
+    private void WindowEx_FirstActivated(object sender, WindowActivatedEventArgs args)
+    {
+        Activated -= WindowEx_FirstActivated;
+        // Window 不是 UIElement，加速键只能挂在内容根上
+        if (!SupportsCtrlWClose || Content is not UIElement root)
+        {
+            return;
+        }
+        // 不关掉的话，鼠标悬停时可能冒出「Ctrl+W」的快捷键提示
+        root.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
+        KeyboardAccelerator accelerator = new()
+        {
+            Key = VirtualKey.W,
+            Modifiers = VirtualKeyModifiers.Control,
+        };
+        accelerator.Invoked += CtrlWAccelerator_Invoked;
+        root.KeyboardAccelerators.Add(accelerator);
+    }
+
+    /// <summary>
+    /// 投递 WM_CLOSE，等价于点标题栏 ×；不能用 Close()——它走 Window.Closed 直接销毁窗口，
+    /// 不经过 AppWindow.Closing，而「关窗即隐藏到托盘」「关窗即取消下载」这类逻辑都写在 Closing 里。
+    /// </summary>
+    private void CtrlWAccelerator_Invoked(
+        KeyboardAccelerator sender,
+        KeyboardAcceleratorInvokedEventArgs args
+    )
+    {
+        if (!CanCloseWithCtrlW())
+        {
+            return;
+        }
+        args.Handled = true;
+        User32.PostMessage(
+            WindowHandle,
+            (uint)User32.WindowMessage.WM_CLOSE,
+            IntPtr.Zero,
+            IntPtr.Zero
+        );
+    }
+
+    /// <summary>
+    /// 子类返回 false 可放行 Ctrl+W（如窗口内正在录制热键，组合键要归录制框）。
+    /// </summary>
+    protected virtual bool CanCloseWithCtrlW() => true;
+
+    /// <summary>
+    /// 是否支持 Ctrl+W 关窗。默认支持；窗口被复用时（关闭只是移出屏幕、不销毁）要覆盖为 false，
+    /// 否则加速键会真把常驻窗口销毁掉。
+    /// </summary>
+    protected virtual bool SupportsCtrlWClose => true;
+
+    #endregion
 
     #region Message Loop
 
