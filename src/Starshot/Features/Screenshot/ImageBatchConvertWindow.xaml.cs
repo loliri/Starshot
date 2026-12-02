@@ -597,19 +597,18 @@ public sealed partial class ImageBatchConvertWindow : PageBase
         }
         if (_format == ".avif")
         {
-            Process? process =
-                Process.Start(
-                    new ProcessStartInfo
-                    {
-                        FileName = _avifenc,
-                        Arguments = $"""
-                        "{item.SourceFilePath}" "{outputPath}" -q {_quality} --cicp 1/13/1
-                        """,
-                        CreateNoWindow = true,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                    }
-                ) ?? throw new NullReferenceException("avifenc process is null");
+            Process? process = Process.Start(
+                new ProcessStartInfo
+                {
+                    FileName = _avifenc,
+                    Arguments = $"""
+                    "{item.SourceFilePath}" "{outputPath}" -q {_quality} --cicp 1/13/1
+                    """,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                }
+            ) ?? throw new NullReferenceException("avifenc process is null");
             await process.WaitForExitAsync(cancellationToken);
             if (process.ExitCode != 0 || !File.Exists(outputPath))
             {
@@ -620,21 +619,20 @@ public sealed partial class ImageBatchConvertWindow : PageBase
         }
         if (_format == ".jxl")
         {
-            Process? process =
-                Process.Start(
-                    new ProcessStartInfo
-                    {
-                        FileName = _cjxl,
-                        Arguments = $"""
+            Process? process = Process.Start(
+                new ProcessStartInfo
+                {
+                    FileName = _cjxl,
+                    Arguments = $"""
                         "{item.SourceFilePath}" "{outputPath}" -q {_quality} --lossless_jpeg={(
                             _quality == 100 ? 1 : 0
                         )}
                         """,
-                        CreateNoWindow = true,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                    }
-                ) ?? throw new NullReferenceException("cjxl process is null");
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                }
+            ) ?? throw new NullReferenceException("cjxl process is null");
             await process.WaitForExitAsync(cancellationToken);
             if (process.ExitCode != 0 || !File.Exists(outputPath))
             {

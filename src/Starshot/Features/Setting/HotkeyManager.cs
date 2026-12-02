@@ -39,6 +39,22 @@ internal static class HotkeyManager
             User32.VK.VK_O
         );
 
+    public static HotkeyInfo Record { get; private set; } =
+        new HotkeyInfo(
+            nameof(AppConfig.RecordHotkey),
+            44449,
+            User32.HotKeyModifiers.MOD_ALT,
+            User32.VK.VK_R
+        );
+
+    public static HotkeyInfo RegionRecord { get; private set; } =
+        new HotkeyInfo(
+            nameof(AppConfig.RegionRecordHotkey),
+            44450,
+            User32.HotKeyModifiers.MOD_ALT,
+            User32.VK.VK_T
+        );
+
     private static nint _registeredHwnd;
 
     public static void InitializeHotkey(nint hwnd)
@@ -53,6 +69,8 @@ internal static class HotkeyManager
                     RegionCapture,
                     RegionCopyOnly,
                     RegionOcrCopy,
+                    Record,
+                    RegionRecord,
                 }
             )
             {
@@ -124,6 +142,8 @@ internal static class HotkeyManager
                 RegionCapture,
                 RegionCopyOnly,
                 RegionOcrCopy,
+                Record,
+                RegionRecord,
             }
         )
         {
@@ -258,6 +278,8 @@ internal static class HotkeyManager
             44446 => RegionCapture,
             44447 => RegionCopyOnly,
             44448 => RegionOcrCopy,
+            44449 => Record,
+            44450 => RegionRecord,
             _ => null,
         };
     }

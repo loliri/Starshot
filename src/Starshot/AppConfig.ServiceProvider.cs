@@ -3,6 +3,7 @@ using System.IO;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog;
+using Starshot.Features.Recording;
 using Starshot.Features.Screenshot;
 
 namespace Starshot;
@@ -91,6 +92,7 @@ public static partial class AppConfig
             sc.AddLogging(c => c.AddSerilog(Log.Logger));
 
             sc.AddSingleton<ScreenCaptureService>();
+            sc.AddSingleton<ScreenRecordService>();
 
             _serviceProvider = sc.BuildServiceProvider();
         }

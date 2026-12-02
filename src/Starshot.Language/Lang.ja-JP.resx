@@ -1093,4 +1093,76 @@
   <data name="ScreenshotSetting_InfoWindow" xml:space="preserve">
     <value>スクリーンショット情報ウィンドウ</value>
   </data>
+  <data name="Starshot_Nav_Recording" xml:space="preserve">
+    <value>録画</value>
+  </data>
+  <data name="Record_Setting_Desc" xml:space="preserve">
+    <value>HDR ディスプレイは HDR10（HEVC Main10、BT.2020 PQ）、SDR ディスプレイは H.264 で録画されます。FFmpeg が必要です。</value>
+  </data>
+  <data name="Record_Setting_Fps" xml:space="preserve">
+    <value>フレームレート</value>
+  </data>
+  <data name="Record_Setting_Encoder" xml:space="preserve">
+    <value>ビデオエンコーダー</value>
+  </data>
+  <data name="Record_Encoder_Auto" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="Record_Encoder_Software" xml:space="preserve">
+    <value>ソフトウェア (CPU)</value>
+  </data>
+  <data name="Record_Setting_Quality" xml:space="preserve">
+    <value>画質</value>
+  </data>
+  <data name="Record_Quality_VeryHigh" xml:space="preserve">
+    <value>最高</value>
+  </data>
+  <data name="Record_Setting_Audio" xml:space="preserve">
+    <value>システム音声を録音</value>
+  </data>
+  <data name="Record_Setting_Cursor" xml:space="preserve">
+    <value>マウスカーソルを録画</value>
+  </data>
+  <data name="Record_Setting_Ffmpeg" xml:space="preserve">
+    <value>FFmpeg</value>
+  </data>
+  <data name="Record_FfmpegAutoDetected" xml:space="preserve">
+    <value>自動検出: {0}</value>
+  </data>
+  <data name="Record_FfmpegNotFound" xml:space="preserve">
+    <value>FFmpeg が見つかりません。設定 &gt; 録画 でパスを指定してください。</value>
+  </data>
+  <data name="Record_EncoderUnavailable" xml:space="preserve">
+    <value>選択したビデオエンコーダーはこのデバイスでは利用できません。</value>
+  </data>
+  <data name="Record_Start" xml:space="preserve">
+    <value>録画開始</value>
+  </data>
+  <data name="Record_Stop" xml:space="preserve">
+    <value>録画停止</value>
+  </data>
+  <data name="Record_StartRegion" xml:space="preserve">
+    <value>範囲を録画</value>
+  </data>
+  <data name="Record_Saving" xml:space="preserve">
+    <value>保存中…</value>
+  </data>
+  <data name="Record_Saved" xml:space="preserve">
+    <value>録画を保存しました</value>
+  </data>
+  <data name="Record_Failed" xml:space="preserve">
+    <value>録画に失敗しました</value>
+  </data>
+  <data name="Starshot_HotkeyRecord" xml:space="preserve">
+    <value>画面録画</value>
+  </data>
+  <data name="Starshot_HotkeyRecordDesc" xml:space="preserve">
+    <value>画面の録画を開始・停止します</value>
+  </data>
+  <data name="Starshot_HotkeyRegionRecord" xml:space="preserve">
+    <value>範囲録画</value>
+  </data>
+  <data name="Starshot_HotkeyRegionRecordDesc" xml:space="preserve">
+    <value>範囲を選択して録画を開始・停止します</value>
+  </data>
 </root>

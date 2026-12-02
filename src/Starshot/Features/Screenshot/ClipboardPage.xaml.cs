@@ -60,16 +60,13 @@ public sealed partial class ClipboardPage : PageBase
         _uiDispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
         _clipboardTimer.Tick += ClipboardTimer_Tick;
         Clipboard.ContentChanged += Clipboard_ContentChanged;
-        WeakReferenceMessenger.Default.Register<MainWindowStateChangedMessage>(
-            this,
-            (_, m) =>
+        WeakReferenceMessenger.Default.Register<MainWindowStateChangedMessage>(this, (_, m) =>
+        {
+            if (m.Activate && _clipboardDirty)
             {
-                if (m.Activate && _clipboardDirty)
-                {
-                    _ = RefreshIncrementalAsync();
-                }
+                _ = RefreshIncrementalAsync();
             }
-        );
+        });
     }
 
     protected override void OnUnloaded()

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<sf:WindowEx
+  x:Class="Starshot.Features.Recording.RecordingIndicatorWindow"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:lang="using:Starshot.Language"
+  xmlns:local="using:Starshot.Features.Recording"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:sf="using:Starshot.Frameworks"
+  Title="RecordingIndicatorWindow"
+  x:DefaultBindMode="OneWay"
+  mc:Ignorable="d"
+>
+  <Grid
+    x:Name="RootGrid"
+    Padding="12,0"
+    Background="{ThemeResource SmokeFillColorDefaultBrush}"
+    CornerRadius="8"
+    Tapped="RootGrid_Tapped"
+    Translation="320,0,0"
+  >
+    <StackPanel MinHeight="44" VerticalAlignment="Center" Orientation="Horizontal" Spacing="10">
+      <!--  左侧状态图标：红点（录制中）/ 转圈（保存中）/ 对勾（已保存）/ 叹号（失败）  -->
+      <Grid Width="16" VerticalAlignment="Center">
+        <Ellipse
+          x:Name="Ellipse_RecDot"
+          Width="10"
+          Height="10"
+          HorizontalAlignment="Center"
+          Fill="#E81123"
+        />
+        <ProgressRing
+          x:Name="ProgressRing_Saving"
+          Width="16"
+          Height="16"
+          IsIndeterminate="True"
+          Visibility="Collapsed"
+        />
+        <FontIcon
+          x:Name="FontIcon_Saved"
+          FontSize="15"
+          Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+          Glyph="&#xE930;"
+          IsTextScaleFactorEnabled="False"
+          Visibility="Collapsed"
+        />
+        <FontIcon
+          x:Name="FontIcon_Error"
+          FontSize="15"
+          Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+          Glyph="&#xEA39;"
+          IsTextScaleFactorEnabled="False"
+          Visibility="Collapsed"
+        />
+      </Grid>
+      <!--  状态行 + 明细行  -->
+      <StackPanel VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock
+            x:Name="TextBlock_State"
+            VerticalAlignment="Center"
+            IsTextScaleFactorEnabled="False"
+          />
+          <Border
+            x:Name="Border_Tag"
+            Padding="5,0"
+            VerticalAlignment="Center"
+            Background="{ThemeResource AccentAAFillColorDefaultBrush}"
+            CornerRadius="3"
+            Visibility="Collapsed"
+          >
+            <TextBlock x:Name="TextBlock_Tag" FontSize="10" IsTextScaleFactorEnabled="False" />
+          </Border>
+          <TextBlock
+            x:Name="TextBlock_Fps"
+            VerticalAlignment="Center"
+            FontSize="12"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            IsTextScaleFactorEnabled="False"
+            Visibility="Collapsed"
+          />
+        </StackPanel>
+        <TextBlock
+          x:Name="TextBlock_Detail"
+          MaxWidth="330"
+          FontSize="12"
+          Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+          IsTextScaleFactorEnabled="False"
+          TextTrimming="CharacterEllipsis"
+          TextWrapping="Wrap"
+          Visibility="Collapsed"
+        />
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+</sf:WindowEx>

@@ -27,6 +27,8 @@ public sealed partial class HotkeySetting : PageBase
             HotkeyManager.InitializeHotkeyInput(HotkeyInput_RegionCapture);
             HotkeyManager.InitializeHotkeyInput(HotkeyInput_RegionCopy);
             HotkeyManager.InitializeHotkeyInput(HotkeyInput_RegionOcr);
+            HotkeyManager.InitializeHotkeyInput(HotkeyInput_Record);
+            HotkeyManager.InitializeHotkeyInput(HotkeyInput_RegionRecord);
         }
         catch { }
     }
@@ -54,6 +56,8 @@ public sealed partial class HotkeySetting : PageBase
                     HotkeyInput_RegionCapture,
                     HotkeyInput_RegionCopy,
                     HotkeyInput_RegionOcr,
+                    HotkeyInput_Record,
+                    HotkeyInput_RegionRecord,
                 }
             )
             {

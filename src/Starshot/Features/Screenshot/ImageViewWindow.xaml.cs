@@ -99,9 +99,8 @@ public sealed partial class ImageViewWindow : Window
         Activated += ImageViewWindow_Activated;
         AppWindow.Changed += AppWindow_Changed;
         AppWindow.Closing += AppWindow_Closing;
-        WeakReferenceMessenger.Default.Register<LanguageChangedMessage>(
-            this,
-            (_, _) => this.Bindings.Update()
+        WeakReferenceMessenger.Default.Register<LanguageChangedMessage>(this, (_, _) =>
+            this.Bindings.Update()
         );
     }
 

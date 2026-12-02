@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -41,7 +42,7 @@ internal class ScreenCaptureService
     /// 开=弹窗前查会话状态，D3D 独占全屏运行中不显示（浮窗会把游戏最小化到桌面），其余照常。
     /// 查询失败按可显示处理——检测不可用不误伤正常弹窗。
     /// </summary>
-    private static bool ShouldShowInfoWindow()
+    internal static bool ShouldShowInfoWindow()
     {
         if (!AppConfig.MuteNotificationInFullscreen)
             return true;
@@ -235,6 +236,19 @@ internal class ScreenCaptureService
         Instance.CaptureRegionInternal(ocrCopy: true);
     }
 
+    /// <summary>
+    /// 只选区不截图：弹同样的覆盖层，确认后返回选区中心所在显示器 + 选区（该显示器内、
+    /// 显示器相对物理像素）。取消/失败返回 null；不存文件、不写剪贴板、不弹信息窗。
+    /// </summary>
+    public static Task<(nint Monitor, RectInt32 Rect)?> SelectRegionAsync()
+    {
+        var tcs = new TaskCompletionSource<(nint Monitor, RectInt32 Rect)?>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        Instance.CaptureRegionInternal(selectResult: tcs);
+        return tcs.Task;
+    }
+
     private enum OcrCopyResult
     {
         Copied,
@@ -283,10 +297,17 @@ internal class ScreenCaptureService
         }
     }
 
-    private async void CaptureRegionInternal(bool copyOnly = false, bool ocrCopy = false)
+    private async void CaptureRegionInternal(
+        bool copyOnly = false,
+        bool ocrCopy = false,
+        TaskCompletionSource<(nint Monitor, RectInt32 Rect)?>? selectResult = null
+    )
     {
         if (Interlocked.CompareExchange(ref _isCapturing, 1, 0) != 0)
+        {
+            selectResult?.TrySetResult(null);
             return;
+        }
         bool guardReleased = false;
         _logger.LogInformation(
             copyOnly ? "Region copy-only triggered" : "Region capture triggered"
@@ -441,6 +462,41 @@ internal class ScreenCaptureService
 
             // 覆盖层隐藏时已从 _displayBitmap（tonemap 好的 SDR）裁出选区
             sdrCrop = _regionWindow.SdrCrop;
+
+            if (selectResult is not null)
+            {
+                // 只选区：物理选区在 composite 上 = 相对虚拟屏原点，+vx/vy 转虚拟桌面绝对坐标；
+                // 显示器取选区中心那块，选区与显示器边界求交后转显示器相对坐标返回
+                var selRect = _regionWindow.GetPhysicalSourceRect();
+                int ax = (int)selRect.X + vx;
+                int ay = (int)selRect.Y + vy;
+                int aw = (int)selRect.Width;
+                int ah = (int)selRect.Height;
+                var centerPt = new POINT { x = ax + aw / 2, y = ay + ah / 2 };
+                var selMon = User32.MonitorFromPoint(
+                    centerPt,
+                    User32.MonitorFlags.MONITOR_DEFAULTTONEAREST
+                );
+                User32.MONITORINFOEX selMonInfo = new()
+                {
+                    cbSize = (uint)Marshal.SizeOf<User32.MONITORINFOEX>(),
+                };
+                User32.GetMonitorInfo(selMon, ref selMonInfo);
+                var rcMon = selMonInfo.rcMonitor;
+                int ix = Math.Max(ax, rcMon.left);
+                int iy = Math.Max(ay, rcMon.top);
+                int ir = Math.Min(ax + aw, rcMon.right);
+                int ib = Math.Min(ay + ah, rcMon.bottom);
+                selectResult.TrySetResult(
+                    ir - ix >= 2 && ib - iy >= 2
+                        ? (
+                            selMon.DangerousGetHandle(),
+                            new RectInt32(ix - rcMon.left, iy - rcMon.top, ir - ix, ib - iy)
+                        )
+                        : null
+                );
+                return;
+            }
 
             if (copyOnly || ocrCopy)
             {
@@ -611,6 +667,7 @@ internal class ScreenCaptureService
             cropped?.Dispose();
             sdrCrop?.Dispose();
             composite?.Dispose();
+            selectResult?.TrySetResult(null);
             if (!guardReleased)
             {
                 Interlocked.Exchange(ref _isCapturing, 0);
@@ -680,30 +737,14 @@ internal class ScreenCaptureService
             writeColorProfile = true;
         }
 
-        string? targetFolder = AppConfig.ScreenshotFolder;
-        if (string.IsNullOrWhiteSpace(targetFolder))
-        {
-            targetFolder = Path.Join(AppConfig.UserDataFolder, "Screenshots");
-        }
-        string screenshotFolder = Path.GetFullPath(targetFolder);
-        // 按文件夹分类截图：模板展开为子文件夹名（BuildFileName 自带非法字符清洗），建在截图目录下
-        if (AppConfig.ScreenshotSubfolderEnabled)
-        {
-            string subfolder = BuildFileName(
-                processName,
-                processExeName,
-                windowTitle,
-                frameTime,
-                bitmap.SizeInPixels.Width,
-                bitmap.SizeInPixels.Height,
-                AppConfig.ScreenshotSubfolderPattern
-            );
-            if (!string.IsNullOrWhiteSpace(subfolder))
-            {
-                screenshotFolder = Path.Combine(screenshotFolder, subfolder);
-            }
-        }
-        Directory.CreateDirectory(screenshotFolder);
+        string screenshotFolder = ResolveOutputFolder(
+            processName,
+            processExeName,
+            windowTitle,
+            frameTime,
+            bitmap.SizeInPixels.Width,
+            bitmap.SizeInPixels.Height
+        );
 
         // 扩展名：HDR 输出走 HDR 格式；SDR（含 deleteHDR）走 SDR 格式
         string extension = outputIsHDR
@@ -844,6 +885,46 @@ internal class ScreenCaptureService
     }
 
     /// <summary>
+    /// 输出目录解析：截图目录（默认 用户目录\Screenshots）+ 可选子文件夹模板展开 + 建目录。
+    /// 截图保存与录屏输出共用。
+    /// </summary>
+    internal static string ResolveOutputFolder(
+        string processName,
+        string processExeName,
+        string windowTitle,
+        DateTimeOffset time,
+        uint width,
+        uint height
+    )
+    {
+        string? targetFolder = AppConfig.ScreenshotFolder;
+        if (string.IsNullOrWhiteSpace(targetFolder))
+        {
+            targetFolder = Path.Join(AppConfig.UserDataFolder, "Screenshots");
+        }
+        string screenshotFolder = Path.GetFullPath(targetFolder);
+        // 按文件夹分类截图：模板展开为子文件夹名（BuildFileName 自带非法字符清洗），建在截图目录下
+        if (AppConfig.ScreenshotSubfolderEnabled)
+        {
+            string subfolder = BuildFileName(
+                processName,
+                processExeName,
+                windowTitle,
+                time,
+                width,
+                height,
+                AppConfig.ScreenshotSubfolderPattern
+            );
+            if (!string.IsNullOrWhiteSpace(subfolder))
+            {
+                screenshotFolder = Path.Combine(screenshotFolder, subfolder);
+            }
+        }
+        Directory.CreateDirectory(screenshotFolder);
+        return screenshotFolder;
+    }
+
+    /// <summary>
     /// HDR（R16G16B16A16Float scRGB）→ SDR（R8G8B8A8）色调映射。
     /// WhiteLevelAdjustment(80→sdrWhiteLevel) + SrgbGamma(OETF)，与覆盖层显示用 tonemap 同逻辑。
     /// 批量转换 HDR→SDR 复用同一条线（防两套实现各改各的）。
@@ -971,7 +1052,7 @@ internal class ScreenCaptureService
         return rt;
     }
 
-    private static string GetProcessNameFromWindowHandle(nint hwnd)
+    internal static string GetProcessNameFromWindowHandle(nint hwnd)
     {
         try
         {
@@ -988,7 +1069,7 @@ internal class ScreenCaptureService
     /// <summary>
     /// 进程可执行文件名（带扩展名，如 Game.exe）；取不到则回退到不含扩展名的进程名
     /// </summary>
-    private static string GetProcessExeNameFromWindowHandle(nint hwnd)
+    internal static string GetProcessExeNameFromWindowHandle(nint hwnd)
     {
         try
         {
@@ -1016,7 +1097,7 @@ internal class ScreenCaptureService
     /// <summary>
     /// 重名不覆盖：filePath 已存在时追加 _2、_3 ... 直到唯一。
     /// </summary>
-    private static string EnsureUniquePath(string filePath)
+    internal static string EnsureUniquePath(string filePath)
     {
         if (!File.Exists(filePath))
             return filePath;

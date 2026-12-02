@@ -304,6 +304,144 @@
             />
           </Grid>
         </Border>
+
+        <!--  屏幕录制  -->
+        <Border
+          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1"
+          CornerRadius="8"
+          Padding="20"
+        >
+          <Grid RowSpacing="12">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  图标  -->
+            <Border
+              Grid.Row="0"
+              Grid.RowSpan="2"
+              Width="48"
+              Height="48"
+              Margin="0,0,16,0"
+              Background="{ThemeResource AccentFillColorDefaultBrush}"
+              CornerRadius="8"
+            >
+              <fluent:SymbolIcon
+                FontSize="24"
+                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                Symbol="VideoRecording"
+              />
+            </Border>
+
+            <!--  标题和描述  -->
+            <TextBlock
+              Grid.Row="0"
+              Grid.Column="1"
+              FontSize="16"
+              FontWeight="SemiBold"
+              Text="{x:Bind lang:Lang.Starshot_HotkeyRecord}"
+            />
+            <TextBlock
+              Grid.Row="1"
+              Grid.Column="1"
+              FontSize="13"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              Text="{x:Bind lang:Lang.Starshot_HotkeyRecordDesc}"
+              TextWrapping="Wrap"
+            />
+
+            <!--  快捷键输入  -->
+            <local:HotkeyInput
+              x:Name="HotkeyInput_Record"
+              Grid.Row="2"
+              Grid.Column="0"
+              Grid.ColumnSpan="2"
+              MinWidth="240"
+              HorizontalAlignment="Left"
+              HotkeyDeleted="HotkeyInput_HotkeyDeleted"
+              HotkeyEditFinished="HotkeyInput_HotkeyEditFinished"
+              HotkeyEditing="HotkeyInput_HotkeyEditing"
+              HotkeyId="44449"
+            />
+          </Grid>
+        </Border>
+
+        <!--  区域录制  -->
+        <Border
+          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1"
+          CornerRadius="8"
+          Padding="20"
+        >
+          <Grid RowSpacing="12">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  图标  -->
+            <Border
+              Grid.Row="0"
+              Grid.RowSpan="2"
+              Width="48"
+              Height="48"
+              Margin="0,0,16,0"
+              Background="{ThemeResource AccentFillColorSecondaryBrush}"
+              CornerRadius="8"
+            >
+              <fluent:SymbolIcon
+                FontSize="24"
+                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                Symbol="VideoClip"
+              />
+            </Border>
+
+            <!--  标题和描述  -->
+            <TextBlock
+              Grid.Row="0"
+              Grid.Column="1"
+              FontSize="16"
+              FontWeight="SemiBold"
+              Text="{x:Bind lang:Lang.Starshot_HotkeyRegionRecord}"
+            />
+            <TextBlock
+              Grid.Row="1"
+              Grid.Column="1"
+              FontSize="13"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              Text="{x:Bind lang:Lang.Starshot_HotkeyRegionRecordDesc}"
+              TextWrapping="Wrap"
+            />
+
+            <!--  快捷键输入  -->
+            <local:HotkeyInput
+              x:Name="HotkeyInput_RegionRecord"
+              Grid.Row="2"
+              Grid.Column="0"
+              Grid.ColumnSpan="2"
+              MinWidth="240"
+              HorizontalAlignment="Left"
+              HotkeyDeleted="HotkeyInput_HotkeyDeleted"
+              HotkeyEditFinished="HotkeyInput_HotkeyEditFinished"
+              HotkeyEditing="HotkeyInput_HotkeyEditing"
+              HotkeyId="44450"
+            />
+          </Grid>
+        </Border>
       </StackPanel>
     </StackPanel>
   </ScrollViewer>

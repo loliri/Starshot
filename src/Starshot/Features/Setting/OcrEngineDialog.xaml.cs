@@ -156,8 +156,7 @@ public sealed partial class OcrEngineDialog : ContentDialog
         try
         {
             var pm = new Windows.Management.Deployment.PackageManager();
-            var pkg =
-                pm.FindPackagesForUser(string.Empty, familyName).FirstOrDefault()
+            var pkg = pm.FindPackagesForUser(string.Empty, familyName).FirstOrDefault()
                 ?? pm.FindPackages(familyName).FirstOrDefault();
             if (pkg is null)
                 return null;

@@ -1093,4 +1093,76 @@
   <data name="ScreenshotSetting_InfoWindow" xml:space="preserve">
     <value>截图信息浮窗</value>
   </data>
+  <data name="Starshot_Nav_Recording" xml:space="preserve">
+    <value>录屏</value>
+  </data>
+  <data name="Record_Setting_Desc" xml:space="preserve">
+    <value>HDR 显示器录制为 HDR10（HEVC Main10，BT.2020 PQ），SDR 显示器录制为 H.264。需要 FFmpeg。</value>
+  </data>
+  <data name="Record_Setting_Fps" xml:space="preserve">
+    <value>帧率</value>
+  </data>
+  <data name="Record_Setting_Encoder" xml:space="preserve">
+    <value>视频编码器</value>
+  </data>
+  <data name="Record_Encoder_Auto" xml:space="preserve">
+    <value>自动</value>
+  </data>
+  <data name="Record_Encoder_Software" xml:space="preserve">
+    <value>软件编码 (CPU)</value>
+  </data>
+  <data name="Record_Setting_Quality" xml:space="preserve">
+    <value>质量</value>
+  </data>
+  <data name="Record_Quality_VeryHigh" xml:space="preserve">
+    <value>极高</value>
+  </data>
+  <data name="Record_Setting_Audio" xml:space="preserve">
+    <value>录制系统声音</value>
+  </data>
+  <data name="Record_Setting_Cursor" xml:space="preserve">
+    <value>录制鼠标指针</value>
+  </data>
+  <data name="Record_Setting_Ffmpeg" xml:space="preserve">
+    <value>FFmpeg</value>
+  </data>
+  <data name="Record_FfmpegAutoDetected" xml:space="preserve">
+    <value>自动检测：{0}</value>
+  </data>
+  <data name="Record_FfmpegNotFound" xml:space="preserve">
+    <value>未找到 FFmpeg。请在 设置 &gt; 录屏 中设置其路径。</value>
+  </data>
+  <data name="Record_EncoderUnavailable" xml:space="preserve">
+    <value>所选视频编码器在此设备上不可用。</value>
+  </data>
+  <data name="Record_Start" xml:space="preserve">
+    <value>开始录屏</value>
+  </data>
+  <data name="Record_Stop" xml:space="preserve">
+    <value>停止录屏</value>
+  </data>
+  <data name="Record_StartRegion" xml:space="preserve">
+    <value>区域录屏</value>
+  </data>
+  <data name="Record_Saving" xml:space="preserve">
+    <value>正在保存…</value>
+  </data>
+  <data name="Record_Saved" xml:space="preserve">
+    <value>录屏已保存</value>
+  </data>
+  <data name="Record_Failed" xml:space="preserve">
+    <value>录屏失败</value>
+  </data>
+  <data name="Starshot_HotkeyRecord" xml:space="preserve">
+    <value>屏幕录制</value>
+  </data>
+  <data name="Starshot_HotkeyRecordDesc" xml:space="preserve">
+    <value>开始或停止将屏幕录制为视频</value>
+  </data>
+  <data name="Starshot_HotkeyRegionRecord" xml:space="preserve">
+    <value>区域录制</value>
+  </data>
+  <data name="Starshot_HotkeyRegionRecordDesc" xml:space="preserve">
+    <value>框选一个区域后开始或停止录制</value>
+  </data>
 </root>

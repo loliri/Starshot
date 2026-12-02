@@ -243,8 +243,8 @@ public sealed partial class HotkeyInput : UserControl
     private void UpdateText()
     {
         HotkeyText = GetHotkeyText(Modifiers, Key);
-        EditingText =
-            GetHotkeyText(_editingModifiers, _editingKey) ?? Lang.HotkeyInput_PressTheShortcutKeys;
+        EditingText = GetHotkeyText(_editingModifiers, _editingKey)
+            ?? Lang.HotkeyInput_PressTheShortcutKeys;
     }
 
     private static string? GetHotkeyText(VirtualKeyModifiers modifiers, VirtualKey key)
