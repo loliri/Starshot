@@ -316,9 +316,100 @@ jobs:
             diff-*-win-*.patch
             launcher-*-win-*.exe
 
+  kachina-builder:
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            target: x86_64-win7-windows-msvc
+          - arch: arm64
+            target: aarch64-pc-windows-msvc
+    # 固定 windows-2022：新版 MSVC 14.51 编不过 rcedit-sys（见 kachina 分支提交 7fa45ce）
+    runs-on: windows-2022
+    permissions:
+      contents: read
+    env:
+      # 固定 nightly 日期，避免 nightly 滚动更新导致发布时突然编译失败；升级工具链只改这里
+      RUST_NIGHTLY_VERSION: nightly-2026-11-22
+    steps:
+      - name: Checkout kachina branch
+        uses: actions/checkout@v5
+        with:
+          ref: kachina
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Override rust-toolchain for CI
+        run: |
+          (Get-Content src-tauri/rust-toolchain.toml) -replace 'channel = "[^"]*"', 'channel = "${{ env.RUST_NIGHTLY_VERSION }}"' | Set-Content src-tauri/rust-toolchain.toml
+
+      - name: Install Rust toolchain
+        run: rustup toolchain install ${{ env.RUST_NIGHTLY_VERSION }} --profile minimal && rustup component add rust-src --toolchain ${{ env.RUST_NIGHTLY_VERSION }}
+
+      - name: Add arm64 target
+        if: matrix.arch == 'arm64'
+        run: rustup target add ${{ matrix.target }} --toolchain ${{ env.RUST_NIGHTLY_VERSION }}
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-targets: false
+          workspaces: src-tauri
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4.0.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install NPM dependencies
+        run: pnpm i --frozen-lockfile
+
+      # builder 版本号带提交数和短 SHA，可从产物反查是 kachina 分支哪个提交构建的
+      - name: Update Meta
+        run: |
+          $tag = git describe --tags --abbrev=0 2>$null
+          if (-not $tag) { $tag = "0.0.0" }
+          $TAG = $tag -replace '^v', ''
+          $PKGVER = "r$(git rev-list --count HEAD).$(git rev-parse --short HEAD)"
+          $cstTimeZone = [System.TimeZoneInfo]::FindSystemTimeZoneById("China Standard Time")
+          $utcNow = [System.DateTime]::UtcNow
+          $cstTime = [System.TimeZoneInfo]::ConvertTimeFromUtc($utcNow, $cstTimeZone)
+          $BUILDMETA = $cstTime.ToString("yyMMddHHmm")
+          (Get-Content ./src-tauri/Cargo.toml -Raw) -replace '(?m)^(version = "\d+\.\d+\.\d+)', "version = `"$TAG-$PKGVER+$BUILDMETA" | Set-Content ./src-tauri/Cargo.toml -Encoding utf8
+          Write-Host "kachina-builder version: $TAG-$PKGVER+$BUILDMETA"
+
+      - name: Build (x64)
+        if: matrix.arch == 'x64'
+        run: pnpm build
+
+      # shell 与分支 build.yml 保持 cmd：pwsh 下经脚本 shim 调用时参数里的 -- 可能被吞掉
+      - name: Build (arm64)
+        if: matrix.arch == 'arm64'
+        shell: cmd
+        run: pnpm exec cross-env STATIC_VCRUNTIME=false tauri build -- --target ${{ matrix.target }}
+
+      # 两个架构各交付一个原生 installer 外壳；打包工具本体只取 x64 那份（打包跑在 x64 runner 上）
+      - name: Collect binaries
+        run: |
+          $release = "src-tauri/target/${{ matrix.target }}/release"
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item "$release/kachina-installer.exe" "out/kachina-installer-${{ matrix.arch }}.exe"
+          if ("${{ matrix.arch }}" -eq "x64") { Copy-Item "$release/kachina-builder-standalone.exe" out/ }
+
+      - name: Upload kachina binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: kachina-builder-${{ matrix.arch }}
+          path: out/*.exe
+          if-no-files-found: error
+
   # kachina 安装版线：单 job 循环两架构，从编译中间产物解压平铺目录 + 烙安装标志 + 打包
   kachina:
-    needs: [resolve-version, build]
+    needs: [resolve-version, build, kachina-builder]
     runs-on: windows-2025-vs2026
     steps:
       - name: Download build artifacts
@@ -328,17 +419,26 @@ jobs:
           path: src/
           merge-multiple: true
 
-      - name: Setup kachina-builder
+      - name: Download kachina binaries
         uses: actions/download-artifact@v8
         with:
-          name: artifact
+          pattern: kachina-builder-*
           path: .
-          run-id: 44997403153
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          merge-multiple: true
 
-      - name: Check kachina-builder
+      # pack 以打包工具 exe 末尾拼接的 installer 作为产物外壳，所以按架构各拼一个打包工具：
+      # 工具本体恒为 x64（在本 runner 上执行），外壳用目标架构的原生 installer
+      - name: Assemble kachina-builder
         shell: pwsh
-        run: ./kachina-builder.exe --help | Select-Object -First 1
+        run: |
+          foreach ($arch in @("x64", "arm64")) {
+            $parts = @("kachina-builder-standalone.exe", "kachina-installer-$arch.exe")
+            # copy /b 缺源文件时不一定报错，先显式检查
+            foreach ($p in $parts) { if (!(Test-Path $p)) { Write-Error "$p not found"; exit 1 } }
+            cmd /c copy /b ($parts -join "+") "kachina-builder-$arch.exe"
+            if ($LASTEXITCODE -ne 0) { Write-Error "assemble kachina-builder failed ($arch)"; exit 1 }
+            & "./kachina-builder-$arch.exe" --help | Select-Object -First 1
+          }
 
       # 仅构建模式：本步骤全部依赖 R2 读取（成品缓存 / 源图 insqr.png），整体跳过；
       # 之后的安装器打包不带品牌参数（-t / --icon）
@@ -407,6 +507,7 @@ jobs:
 
           foreach ($arch in @("x64", "arm64")) {
             Write-Host "=== kachina $arch ==="
+            $builder = "./kachina-builder-$arch.exe"
             # 平铺目录（原始文件名）：从编译中间产物解压出 app 目录
             $flat = "kachina-flat-$arch"
             Expand-Archive "src/build-$arch.zip" -DestinationPath "unpack-$arch" -Force
@@ -458,8 +559,13 @@ jobs:
             # 仅构建模式：品牌素材步骤已跳过，不带品牌参数（使用 builder 默认外观）
             $brandArgs = @()
             if (-not $buildOnly) { $brandArgs = @("-t", "installer.webp", "--icon", "installer.ico") }
-            ./kachina-builder.exe pack -c $configFile -o "Starshot.Update-$arch.exe" @brandArgs
+            & $builder pack -c $configFile -o "Starshot.Update-$arch.exe" @brandArgs
             if (!(Test-Path "Starshot.Update-$arch.exe")) { Write-Error "updater build failed ($arch)"; exit 1 }
+            # 校验外壳确实是目标架构的原生 PE（Machine：x64=0x8664，arm64=0xAA64）
+            $pe = [System.IO.File]::ReadAllBytes("$PWD/Starshot.Update-$arch.exe")
+            $machine = [BitConverter]::ToUInt16($pe, [BitConverter]::ToInt32($pe, 0x3C) + 4)
+            $expected = if ($arch -eq "x64") { 0x8664 } else { 0xAA64 }
+            if ($machine -ne $expected) { Write-Error ("installer arch mismatch ($arch): PE machine 0x{0:X4}" -f $machine); exit 1 }
 
             # 差分基线：拉上一版同渠道原始目录 zip 解压。zip 打包时不含包裹目录，解压后即原始平铺目录。
             # preview 渠道基线不存在 = 上轮 stable 收敛时删过（preview 安装包内容已被 stable 复写）
@@ -489,8 +595,8 @@ jobs:
               }
             }
 
-            ./kachina-builder.exe gen -j 8 -i $flat -m "kachina-metadata-$arch.json" -o "kachina-hashed-$arch" -r loliri/Starshot -t $vl -u "Starshot.Update-$arch.exe" @diffArgs
-            ./kachina-builder.exe pack -c $configFile -m "kachina-metadata-$arch.json" -d "kachina-hashed-$arch" @brandArgs -o "$sourceName"
+            & $builder gen -j 8 -i $flat -m "kachina-metadata-$arch.json" -o "kachina-hashed-$arch" -r loliri/Starshot -t $vl -u "Starshot.Update-$arch.exe" @diffArgs
+            & $builder pack -c $configFile -m "kachina-metadata-$arch.json" -d "kachina-hashed-$arch" @brandArgs -o "$sourceName"
             if (!(Test-Path "$sourceName")) { Write-Error "full package build failed ($arch)"; exit 1 }
 
             # 分发用纯在线安装器 Starshot-installer：与更新器同体（零 app 内嵌，安装时 HTTP 206 对 CDN
