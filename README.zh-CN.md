@@ -524,3 +524,13 @@ Windows 10 的 WGC 不支持 HDR 像素格式捕获，系统合成器只能提�
 ## License
 
 MIT
+
+## ⭐ Star History
+
+<a href="https://www.star-history.com/?repos=loliri%2Fstarshot&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=loliri/starshot&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=loliri/starshot&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=loliri/starshot&type=date&legend=top-left" />
+ </picture>
+</a>
