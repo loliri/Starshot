@@ -430,6 +430,12 @@
   <data name="Starshot_RestoreDefaultHotkeys" xml:space="preserve">
     <value>デフォルトのショートカットに戻す</value>
   </data>
+  <data name="Starshot_EnableGameHotkeyWatcher" xml:space="preserve">
+    <value>ゲーム内ホットキーフォールバック（推奨）</value>
+  </data>
+  <data name="Starshot_EnableGameHotkeyWatcherDesc" xml:space="preserve">
+    <value>Star Citizen などのゲームはシステムのホットキーをブロックします。有効にするとキー状態のポーリングで検出し（ReShade と同じ仕組み）、ゲーム内でもショートカットが機能します。</value>
+  </data>
   <data name="ScreenshotSetting_AutoConvertToSDRImage" xml:space="preserve">
     <value>SDR 画像に自動変換</value>
   </data>

@@ -430,6 +430,12 @@
   <data name="Starshot_RestoreDefaultHotkeys" xml:space="preserve">
     <value>Restore Default Shortcuts</value>
   </data>
+  <data name="Starshot_EnableGameHotkeyWatcher" xml:space="preserve">
+    <value>In-Game Hotkey Fallback (Recommended)</value>
+  </data>
+  <data name="Starshot_EnableGameHotkeyWatcherDesc" xml:space="preserve">
+    <value>Games like Star Citizen block system hotkeys. When enabled, shortcut keys are detected by polling key states (same principle as ReShade) so they keep working in-game.</value>
+  </data>
   <data name="ScreenshotSetting_AutoConvertToSDRImage" xml:space="preserve">
     <value>Auto Convert to SDR Image</value>
   </data>

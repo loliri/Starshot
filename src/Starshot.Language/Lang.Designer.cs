@@ -427,6 +427,24 @@ namespace Starshot.Language {
                 return ResourceManager.GetString("Starshot_RestoreDefaultHotkeys", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 游戏内快捷键兜底（推荐）.
+        /// </summary>
+        public static string Starshot_EnableGameHotkeyWatcher {
+            get {
+                return ResourceManager.GetString("Starshot_EnableGameHotkeyWatcher", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to 星际公民等游戏会屏蔽系统快捷键。开启后改为轮询按键状态触发（与 ReShade 原理相同），快捷键在游戏内仍可正常使用。.
+        /// </summary>
+        public static string Starshot_EnableGameHotkeyWatcherDesc {
+            get {
+                return ResourceManager.GetString("Starshot_EnableGameHotkeyWatcherDesc", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   查找类似 Convert failed 的本地化字符串。
