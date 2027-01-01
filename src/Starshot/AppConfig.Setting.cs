@@ -549,6 +549,17 @@ public static partial class AppConfig
     }
 
     /// <summary>
+    /// 游戏内热键兜底监听（ReShade 同款 GetAsyncKeyState 轮询）：
+    /// 星际公民等游戏用 Raw Input + RIDEV_NOHOTKEYS 吞掉 RegisterHotKey 时仍可触发。
+    /// 桌面场景与 RegisterHotKey 共存（150ms 去重窗口防双发）。默认开。
+    /// </summary>
+    public static bool EnableGameHotkeyWatcher
+    {
+        get => GetValue(true);
+        set => SetValue(value);
+    }
+
+    /// <summary>
     /// 截图快捷键
     /// </summary>
     public static string? ScreenshotCaptureHotkey

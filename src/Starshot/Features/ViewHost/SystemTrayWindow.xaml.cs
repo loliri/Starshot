@@ -48,6 +48,11 @@ public sealed partial class SystemTrayWindow : WindowEx
             .TryEnqueue(() =>
             {
                 HotkeyManager.InitializeHotkey(WindowHandle);
+                // 游戏内热键兜底：轮询 GetAsyncKeyState（ReShade 同款机制），
+                // 星际公民等 RIDEV_NOHOTKEYS 游戏吞掉 WM_HOTKEY 时仍可触发
+                GameHotkeyWatcher.Start(DispatchHotkeyAction, () =>
+                    AppConfig.EnableGameHotkeyWatcher
+                );
                 // --hide 自启没有主窗口，注册失败只能走托盘气泡（有主窗口时留给 MainWindow Loaded 的 toast）
                 if (App.Current.MainWindow is null)
                 {
@@ -96,29 +101,39 @@ public sealed partial class SystemTrayWindow : WindowEx
     {
         if (uMsg == (uint)User32.WindowMessage.WM_HOTKEY)
         {
-            switch ((int)wParam)
-            {
-                case HOTKEY_CAPTURE:
-                    ScreenCaptureService.Capture();
-                    break;
-                case HOTKEY_REGION:
-                    ScreenCaptureService.CaptureRegion();
-                    break;
-                case HOTKEY_REGION_COPY:
-                    ScreenCaptureService.CaptureRegionCopyOnly();
-                    break;
-                case HOTKEY_REGION_OCR:
-                    ScreenCaptureService.CaptureRegionOcrCopy();
-                    break;
-                case HOTKEY_RECORD:
-                    ScreenRecordService.ToggleMonitor();
-                    break;
-                case HOTKEY_REGION_RECORD:
-                    ScreenRecordService.ToggleRegion();
-                    break;
-            }
+            // 记录时间戳：GameHotkeyWatcher 轮询到同一次按下沿时据此去重，避免桌面双发
+            GameHotkeyWatcher.NoteSystemHandled((int)wParam);
+            DispatchHotkeyAction((int)wParam);
         }
         return base.WindowSubclassProc(hWnd, uMsg, wParam, lParam, uIdSubclass, dwRefData);
+    }
+
+    /// <summary>
+    /// 快捷键动作分发：WM_HOTKEY 与 GameHotkeyWatcher（游戏内轮询兜底）共用同一入口。
+    /// </summary>
+    private static void DispatchHotkeyAction(int id)
+    {
+        switch (id)
+        {
+            case HOTKEY_CAPTURE:
+                ScreenCaptureService.Capture();
+                break;
+            case HOTKEY_REGION:
+                ScreenCaptureService.CaptureRegion();
+                break;
+            case HOTKEY_REGION_COPY:
+                ScreenCaptureService.CaptureRegionCopyOnly();
+                break;
+            case HOTKEY_REGION_OCR:
+                ScreenCaptureService.CaptureRegionOcrCopy();
+                break;
+            case HOTKEY_RECORD:
+                ScreenRecordService.ToggleMonitor();
+                break;
+            case HOTKEY_REGION_RECORD:
+                ScreenRecordService.ToggleRegion();
+                break;
+        }
     }
 
     private unsafe void InitializeWindow()

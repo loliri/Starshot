@@ -13,6 +13,16 @@ public sealed partial class HotkeySetting : PageBase
 {
     private readonly ILogger<HotkeySetting> _logger = AppConfig.GetLogger<HotkeySetting>();
 
+    /// <summary>
+    /// 游戏内热键兜底监听开关（ReShade 同款 GetAsyncKeyState 轮询），
+    /// ToggleSwitch 双向绑定；轮询线程每轮读取实时值，无需重启。
+    /// </summary>
+    public bool GameHotkeyWatcherEnabled
+    {
+        get => AppConfig.EnableGameHotkeyWatcher;
+        set => AppConfig.EnableGameHotkeyWatcher = value;
+    }
+
     public HotkeySetting()
     {
         InitializeComponent();

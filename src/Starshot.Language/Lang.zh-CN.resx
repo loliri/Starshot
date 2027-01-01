@@ -430,6 +430,12 @@
   <data name="Starshot_RestoreDefaultHotkeys" xml:space="preserve">
     <value>恢复默认快捷键</value>
   </data>
+  <data name="Starshot_EnableGameHotkeyWatcher" xml:space="preserve">
+    <value>游戏内快捷键兜底（推荐）</value>
+  </data>
+  <data name="Starshot_EnableGameHotkeyWatcherDesc" xml:space="preserve">
+    <value>星际公民等游戏会屏蔽系统快捷键。开启后改为轮询按键状态触发（与 ReShade 原理相同），快捷键在游戏内仍可正常使用。</value>
+  </data>
   <data name="ScreenshotSetting_AutoConvertToSDRImage" xml:space="preserve">
     <value>自动转换为 SDR 图片</value>
   </data>

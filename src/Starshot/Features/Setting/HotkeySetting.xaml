@@ -32,6 +32,42 @@
 
       <!--  快捷键列表  -->
       <StackPanel Spacing="16">
+        <!--  游戏内热键兜底开关  -->
+        <Border
+          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1"
+          CornerRadius="8"
+          Padding="20"
+        >
+          <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock
+                FontSize="16"
+                FontWeight="SemiBold"
+                Text="{x:Bind lang:Lang.Starshot_EnableGameHotkeyWatcher}"
+              />
+              <TextBlock
+                FontSize="13"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="{x:Bind lang:Lang.Starshot_EnableGameHotkeyWatcherDesc}"
+                TextWrapping="Wrap"
+              />
+            </StackPanel>
+            <ToggleSwitch
+              Grid.Column="1"
+              VerticalAlignment="Center"
+              IsOn="{x:Bind GameHotkeyWatcherEnabled, Mode=TwoWay}"
+              OffContent=""
+              OnContent=""
+            />
+          </Grid>
+        </Border>
+
         <!--  全屏截图  -->
         <Border
           Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
